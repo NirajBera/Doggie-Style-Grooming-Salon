@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doggie Style Grooming Salon – website, booking and salon admin demo</title>
+<meta name="claude:search" content="A working demo for a one-groomer, cage-free dog grooming salon in Atlanta: a modern website, an online booking page with vaccine and haircut details, a client portal showing the dog's place in today's grooming queue, and a salon admin with the live queue, playroom, report cards, closure notices, customers, payments, messages and reviews. Coral accent, clean app styling, guided tour.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical salon software, the kind a front desk uses all day: plain, dense, calm.
+   IDEA: a real SaaS product (Square Appointments, MoeGo), not a designed showcase.
+   PICTURE: the Today schedule table is the picture; the salon's own website appears only inside a browser frame.
+   COLOUR and TYPE: neutral greys, one plum brand colour taken from the salon's lavender; system UI font.
+   LAYOUT: app shell with sidebar, panels with 1px borders, 6–8px corners, tables and badges. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f9,#0e0e11);--panel:light-dark(#ffffff,#17171b);--ink:light-dark(#18181b,#ededf0);--mut:light-dark(#71717a,#9c9ca6);--ln:light-dark(#ebebef,#26262c);--hov:light-dark(#f4f4f6,#202026);--th:light-dark(#fafafb,#1a1a1f);--pri:light-dark(#c8452f,#ff9d87);--priInk:light-dark(#ffffff,#2a0d07);--pribg:light-dark(#fdeee9,#33201b);--ok:light-dark(#0f7a43,#6ee0a3);--okbg:light-dark(#e7f7ee,#122a1d);--warn:light-dark(#94560a,#f4bb62);--warnbg:light-dark(#fff4e0,#2e2412);--bad:light-dark(#c0262d,#ff8c86);--badbg:light-dark(#fdeced,#331a1b);--info:light-dark(#2563c9,#93bbf7);--infobg:light-dark(#ebf2fd,#16233b);--sh:light-dark(0 1px 2px #1018280a,0 1px 2px #0006);--sh2:light-dark(0 18px 40px -16px #5a1d1033,0 18px 40px -16px #000c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"tnum";-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.25;font-weight:600;letter-spacing:-.011em}h1{font-size:24px;letter-spacing:-.02em}h2{font-size:18px}h3{font-size:15px}
+p{margin:0 0 10px}a{color:var(--pri)}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:36px;padding:0 14px;border-radius:9px;box-shadow:var(--sh);transition:background .15s,border-color .15s;border:1px solid var(--ln);background:var(--panel);font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--hov)}.btn.p{background:linear-gradient(180deg,light-dark(#db5a42,#ffb3a1),var(--pri));border-color:var(--pri);color:var(--priInk);box-shadow:0 1px 2px #0002,inset 0 1px 0 #ffffff2e}.btn.p:hover{opacity:.9}.btn.sm{min-height:30px;padding:0 11px;font-size:13px;border-radius:8px}
+:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+input,select,textarea{min-height:38px;padding:6px 12px;border:1px solid var(--ln);border-radius:9px;box-shadow:var(--sh);background:var(--panel);width:100%}
+textarea{min-height:64px}
+label.l{display:block;font-size:13px;font-weight:500;margin-bottom:4px}
+.mut{color:var(--mut)}.sm{font-size:13px}.n{text-align:right;white-space:nowrap}.nw{white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--hov);color:var(--ink);white-space:nowrap;line-height:20px}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}.badge.info{background:var(--infobg);color:var(--info)}.badge.pri{background:var(--pribg);color:var(--pri)}
+.panel{background:var(--panel);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--sh)}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px;padding:14px 16px;border-bottom:1px solid var(--ln)}
+.pb{padding:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{background:var(--th);font-size:12px;font-weight:500;color:var(--mut);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:16px 18px;position:relative;overflow:hidden}.kpi span{font-size:12.5px;color:var(--mut);font-weight:500}.kpi b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;margin-top:4px}
+.tabs2{display:flex;gap:18px;border-bottom:1px solid var(--ln);margin-bottom:12px;overflow-x:auto}
+.tabs2 button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 0;font-weight:500;color:var(--mut);cursor:pointer;white-space:nowrap}
+.tabs2 button.on{color:var(--ink);border-bottom-color:var(--pri)}
+.rw{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid var(--ln)}.rw:last-child{border-bottom:0}
+.empty{padding:14px;color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:700px){.kpi b{white-space:normal}.btn{min-height:40px;white-space:normal}input,select,textarea{font-size:16px;min-height:42px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef7a5c"/><stop offset="1" stop-color="#b8361f"/></linearGradient>
+ <symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="url(#lgG)"/><g fill="#fff"><ellipse cx="16" cy="20.5" rx="6.2" ry="5.2"/><ellipse cx="8.4" cy="13.4" rx="2.5" ry="3.1"/><ellipse cx="13.1" cy="9" rx="2.5" ry="3.2"/><ellipse cx="18.9" cy="9" rx="2.5" ry="3.2"/><ellipse cx="23.6" cy="13.4" rx="2.5" ry="3.1"/></g><g fill="none" stroke="#c8452f" stroke-width="1.4" stroke-linecap="round"><path d="M13.6 19.6l6.4 3.2M13.6 22.8l6.4-3.2"/><circle cx="12.4" cy="19" r="1.2"/><circle cx="12.4" cy="23.4" r="1.2"/></g></symbol>
+ <symbol id="i-cal" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4"/></g></symbol>
+ <symbol id="i-users" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><path d="M2.5 17c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M13.5 4.2a3 3 0 010 5.6M15.5 12.8c1 .6 1.7 2 2 4.2"/></g></symbol>
+ <symbol id="i-pay" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="5" width="15" height="10" rx="2"/><path d="M2.5 8.5h15M6 12h3"/></g></symbol>
+ <symbol id="i-msg" viewBox="0 0 20 20"><path d="M3.5 5.5a2 2 0 012-2h9a2 2 0 012 2v6a2 2 0 01-2 2H9l-3.5 3v-3h0a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="i-star" viewBox="0 0 20 20"><path d="M10 2.8l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5L2.8 8l5-.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 20 20"><path d="M11 2.5L4.5 11h5l-1 6.5 6.5-8.5h-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="i-search" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></g></symbol>
+ <symbol id="i-check" viewBox="0 0 20 20"><path d="M5 10.5l3.2 3L15 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<style>
+.demo{position:sticky;top:0;z-index:50;background:light-dark(#ffffffd9,#17171bd9);backdrop-filter:saturate(1.6) blur(12px);-webkit-backdrop-filter:saturate(1.6) blur(12px);border-bottom:1px solid var(--ln)}
+.demo .in{display:flex;align-items:center;gap:10px 18px;padding:10px 18px;flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}.lg svg{width:34px;height:34px;flex:none}.lg b{font-weight:700;font-size:15px;letter-spacing:-.015em;line-height:1.1;white-space:nowrap}.lg small{display:block;font-size:11.5px;color:var(--mut);font-weight:500}
+.demo nav{display:flex;gap:2px;overflow-x:auto;flex:0 1 auto;margin:0 auto;padding:3px;background:var(--hov);border:1px solid var(--ln);border-radius:11px;scrollbar-width:none}
+.demo nav a{flex:none;padding:6px 13px;border-radius:8px;color:var(--mut);text-decoration:none;white-space:nowrap;font-weight:500;font-size:13.5px}
+.demo nav a:hover{color:var(--ink)}.demo nav a.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px #0000001f}
+@media(max-width:900px){.demo nav{order:3;flex-basis:100%;margin:0}}
+@media(max-width:600px){.demo{position:static}}
+</style>
+<div class="demo"><div class="in"><a class="lg" href="#site"><svg aria-hidden="true"><use href="#logo"/></svg><span><b>Doggie Style</b><small>Grooming Salon · Little Five Points</small></span></a>
+ <nav id="tabs"><a href="#site" data-v="site">Website</a><a href="#book" data-v="book">Booking page</a><a href="#portal" data-v="portal">Client portal</a><a href="#admin" data-v="admin">Salon admin</a><a href="#research" data-v="research">Review research</a></nav>
+ <button class="btn p sm" id="tourBtn">Guided tour</button></div></div>
+
+<!-- ADMIN -->
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.side{background:var(--panel);border-right:1px solid var(--ln);padding:18px 12px;display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 6px 14px}
+.logo{flex:none;width:34px;height:34px}
+.brand{padding:2px 10px 14px}.brand b{display:block;font-size:13px;line-height:1.3}.brand span{font-size:11.5px;color:var(--mut)}
+.side button{min-height:38px;display:flex;align-items:center;gap:10px;border:0;background:none;border-radius:9px;padding:0 10px;color:var(--mut);font-weight:500;cursor:pointer;text-align:left}
+.side button svg{width:17px;height:17px;flex:none}
+.side button:hover{background:var(--hov);color:var(--ink)}.side button.on{background:var(--pribg);color:var(--pri)}
+.side .ct{margin-left:auto;font-size:11px;font-weight:600;background:var(--pri);color:var(--priInk);border-radius:9px;padding:0 6px;line-height:18px}
+.side .me{margin-top:auto;display:flex;gap:8px;align-items:center;padding:10px 6px 0;border-top:1px solid var(--ln);font-size:13px}
+.av{flex:none;width:28px;height:28px;border-radius:50%;background:var(--hov);display:grid;place-items:center;font-size:11px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:22px 26px 6px}
+.top .sr{position:relative;width:240px}.top .sr svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--mut)}.top .sr input{padding-left:30px}
+.work{padding:16px 26px 60px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.stackp{display:grid;gap:16px}
+.prep{display:flex;gap:4px;flex-wrap:wrap}
+.sw{flex:none;width:36px;height:20px;border-radius:10px;border:0;background:var(--ln);position:relative;cursor:pointer;margin-top:2px}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--pri)}.sw.on::after{left:19px}
+.bars div{display:grid;grid-template-columns:22px minmax(0,1fr) 30px;gap:8px;align-items:center;font-size:13px;padding:3px 0}
+.bars i{display:block;height:8px;border-radius:2px;background:var(--pri)}.bars i.lo{background:var(--bad)}
+.reply{margin-top:8px;padding:8px 10px;background:var(--hov);border-radius:6px;font-size:13px}
+@media(max-width:1180px){.split{grid-template-columns:1fr}}
+@media(max-width:820px){.app{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln);padding:6px}.side button{flex:none}.brand,.side .me{display:none}.top .sr{width:100%}}
+</style>
+<section class="view" id="v-admin"><div class="app"><aside class="side" id="side"></aside><main><div class="top" id="top"></div><div class="work" id="work"></div></main></div></section>
+
+<!-- WEBSITE -->
+<style>
+#v-site{background:light-dark(#ffffff,#121212);--warm:light-dark(#f5f1ea,#1c1a17);--ink2:light-dark(#151515,#f2efe9)}
+.ws{max-width:1140px;margin:0 auto;padding:0 24px}
+.annc{font-size:13px;text-align:center;padding:9px 16px;border-bottom:1px solid var(--ln);color:var(--mut)}
+.annc b{color:var(--ink)}.annc a{color:var(--pri);font-weight:600;margin-left:6px}
+.annc.alert{background:var(--pri);color:var(--priInk);border:0}.annc.alert b{color:inherit}.annc.alert a{color:inherit;text-decoration:underline}
+.wnav{position:sticky;top:58px;z-index:30;background:light-dark(#fffffff2,#121212f2);border-bottom:1px solid var(--ln)}
+.wnav .ws{display:flex;align-items:center;gap:20px;height:64px}
+.lg2{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.02em;white-space:nowrap}.lg2 svg{width:30px;height:30px}
+.wnav nav{display:flex;gap:22px;margin-left:auto}
+.wnav nav button{background:none;border:0;padding:4px 0;color:var(--mut);font-weight:500;cursor:pointer;font-size:14px}.wnav nav button:hover{color:var(--ink)}
+.wnav .btn{border-radius:999px}
+.hero3 .ws{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;padding-top:64px;padding-bottom:72px}
+.kick{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mut);font-weight:500}.kick svg{width:16px;height:16px;color:var(--pri)}
+.hero3 h1{font-size:clamp(40px,5.4vw,64px);line-height:1;letter-spacing:-.05em;font-weight:700;margin:18px 0 20px;color:var(--ink2)}
+.hero3 p.lead{font-size:18px;color:var(--mut);max-width:28em;margin-bottom:28px;line-height:1.6}
+.cta{display:flex;gap:10px;flex-wrap:wrap}.cta .btn{min-height:48px;padding:0 24px;font-size:15px;border-radius:999px;box-shadow:none}
+.cta .btn.p{background:var(--ink2);border-color:var(--ink2);color:light-dark(#fff,#121212)}
+.under{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px;font-size:14px;color:var(--mut)}.under b{color:var(--ink)}
+.opens{margin-top:22px;font-size:14px;color:var(--mut)}.opens button{background:none;border:0;border-bottom:1px solid var(--ln);padding:2px 0;margin:0 10px 0 0;color:var(--ink);font-weight:500;cursor:pointer}.opens button:hover{border-color:var(--pri);color:var(--pri)}
+.photo{position:relative;border-radius:28px;overflow:hidden;background:var(--warm);margin:0}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.photo .ill{position:absolute;inset:0;display:grid;place-items:center;color:light-dark(#3b2f27,#d9cbbd)}.photo .ill svg{width:56%;height:auto;opacity:.9}
+.photo figcaption{position:absolute;left:16px;bottom:14px;font-size:13px;font-weight:500;background:light-dark(#fffffff0,#121212e6);padding:5px 11px;border-radius:999px}
+.hphoto{aspect-ratio:6/5}.hphoto img{object-position:72% 40%}
+.note{position:absolute;left:16px;top:16px;background:light-dark(#fff,#1c1c1c);border-radius:16px;padding:12px 14px;font-size:13px;box-shadow:0 8px 24px #0000001f;max-width:230px}
+.note b{display:block;margin-bottom:2px}
+.wsec{padding:88px 0}.wsec.warm{background:var(--warm)}
+.h2{font-size:clamp(30px,3.6vw,42px);letter-spacing:-.04em;font-weight:700;line-height:1.05;margin-bottom:14px;color:var(--ink2)}
+.sub{color:var(--mut);font-size:17px;max-width:34em;margin:0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.strip .photo{aspect-ratio:4/3}
+.steps5{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--ln)}
+.steps5 div{padding:24px 22px 0 0}.steps5 .no{font-size:13px;color:var(--pri);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}.steps5 .no svg{width:15px;height:15px}
+.steps5 h3{font-size:18px;letter-spacing:-.02em;margin-bottom:6px}.steps5 p{color:var(--mut);font-size:15px;margin:0}
+.two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.qlist{border-top:1px solid var(--ln)}
+.qrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.qrow .n{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.qrow.you{font-weight:600}.qrow.you .n{color:var(--pri)}
+.qrow .st{font-size:13px;color:var(--mut);font-weight:400}
+.qfoot{font-size:13px;color:var(--mut);margin-top:14px;display:flex;gap:8px;align-items:center}.qfoot i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.est2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:start}
+.lab2{font-size:13px;font-weight:600;margin:0 0 8px}
+.seg2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.seg2 button{border:1px solid var(--ln);background:transparent;border-radius:999px;padding:8px 14px;font-weight:500;cursor:pointer;font-size:14px;color:var(--ink)}
+.seg2 button.on{background:var(--ink2);border-color:var(--ink2);color:light-dark(#fff,#121212)}
+.total{border:1px solid var(--ln);border-radius:24px;padding:28px;position:sticky;top:150px}
+.total .big2{font-size:56px;font-weight:700;letter-spacing:-.05em;line-height:1;margin:6px 0 8px;color:var(--ink2)}
+.meet3{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:center}.meet3 .photo{aspect-ratio:4/3}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ln);margin-top:28px}.nums div{padding:18px 12px 0 0}.nums b{display:block;font-size:34px;letter-spacing:-.04em;color:var(--ink2)}.nums span{font-size:13.5px;color:var(--mut)}
+.revs3{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px}
+.score{font-size:88px;font-weight:700;letter-spacing:-.06em;line-height:.9;color:var(--ink2)}
+.rbars{margin-top:18px}.rbars div{display:grid;grid-template-columns:26px minmax(0,1fr) 26px;gap:10px;align-items:center;font-size:13px;padding:3px 0}.rbars i{display:block;height:6px;border-radius:3px;background:var(--ink2)}
+.said{border-top:1px solid var(--ln)}.said div{padding:18px 0;border-bottom:1px solid var(--ln);display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}.said svg{width:20px;height:20px;color:var(--pri);margin-top:2px}.said b{display:block;font-size:16px;margin-bottom:2px}.said span{color:var(--mut);font-size:15px}
+.look form{display:flex;gap:8px;max-width:520px}.look form input{flex:1;border-radius:999px;padding:0 18px;min-height:48px;box-shadow:none}.look form .btn{border-radius:999px;min-height:48px;padding:0 22px;background:var(--ink2);border-color:var(--ink2);color:light-dark(#fff,#121212);box-shadow:none}
+.res{margin-top:16px;max-width:520px}.res .r{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.faq details{border-bottom:1px solid var(--ln);padding:20px 0}.faq summary{font-weight:600;font-size:17px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}.faq summary::after{content:"+";color:var(--mut);font-weight:400;font-size:22px;line-height:1}.faq details[open] summary::after{content:"–"}.faq p{color:var(--mut);margin:10px 0 0;font-size:15.5px;max-width:40em}
+.visit3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;border-top:1px solid var(--ln);padding-top:26px}.visit3 h3{font-size:14px;color:var(--mut);font-weight:500;margin-bottom:8px}.visit3 p{font-size:16px;margin:0}
+.hours div{display:flex;justify-content:space-between;font-size:15px;padding:2px 0}.hours .today{font-weight:700}
+.end{padding:72px 0;border-top:1px solid var(--ln);text-align:center}.end .h2{margin-bottom:22px}.end .cta{justify-content:center}
+.wfoot{padding:24px 0 40px;border-top:1px solid var(--ln);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.mbar{display:none}
+.page{max-width:1100px;margin:0 auto;padding:22px 20px 60px}.page>h1{margin-bottom:4px}.lede{color:var(--mut);max-width:60em;margin-bottom:18px}
+.photo img{transition:transform .6s ease}.photo:hover img{transform:scale(1.03)}
+@media(max-width:940px){.hero3 .ws,.two2,.est2,.meet3,.revs3{grid-template-columns:1fr;gap:36px}.steps5{grid-template-columns:1fr 1fr}.visit3{grid-template-columns:1fr;gap:22px}.total{position:static}.hphoto{aspect-ratio:4/3}}
+@media(max-width:620px){.wnav nav{display:none}.wnav{top:0}.strip{grid-template-columns:1fr 1fr}.strip .photo:last-child{display:none}.steps5{grid-template-columns:1fr}.wsec{padding:60px 0}.score{font-size:70px}.note{display:none}
+ .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;gap:8px;padding:8px;background:var(--panel);border:1px solid var(--ln);border-radius:999px;box-shadow:0 8px 30px #0003}.mbar .btn{flex:1;justify-content:center;min-height:44px;border-radius:999px}#v-site{padding-bottom:80px}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="paw2" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="12" cy="15.5" rx="4.6" ry="4"/><ellipse cx="5.6" cy="10" rx="2" ry="2.5"/><ellipse cx="9.4" cy="6.2" rx="2" ry="2.6"/><ellipse cx="14.6" cy="6.2" rx="2" ry="2.6"/><ellipse cx="18.4" cy="10" rx="2" ry="2.5"/></g></symbol>
+ <symbol id="dogill" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M70 176c-6-30-4-62 10-84"/><path d="M134 176c6-30 4-62-10-84"/><path d="M80 92c-14-8-22-24-20-40 2-16 14-26 28-28 8-10 24-12 34-4 14-2 26 8 28 22 10 8 10 24 0 32"/><path d="M60 52c-12 2-22 14-20 30 1 10 8 16 16 14"/><path d="M150 74c12 4 18 16 16 30-2 8-8 12-14 10"/><path d="M86 70c0 4 3 6 6 6M114 70c0 4 3 6 6 6"/><path d="M96 92c4 4 10 4 14 0"/><path d="M103 84v8"/><path d="M62 176h80"/></g><ellipse cx="103" cy="82" rx="6" ry="4.5" fill="currentColor"/></symbol>
+</defs></svg>
+<section class="view" id="v-site">
+ <div class="annc" id="annc"></div>
+ <div class="wnav"><div class="ws"><span class="lg2"><svg aria-hidden="true"><use href="#logo"/></svg>Doggie Style</span>
+  <nav><button data-go="s-feat">How it works</button><button data-go="s-est">Prices</button><button data-go="s-meet">Alejandro</button><button data-go="s-revs">Reviews</button><button data-go="s-visit">Visit</button></nav>
+  <a class="btn p sm" href="#book">Book online</a></div></div>
+
+ <div class="hero3" id="s-hero"><div class="ws">
+  <div>
+   <div class="kick" id="openBadge"><svg><use href="#paw2"/></svg>Little Five Points, Atlanta</div>
+   <h1>A good groom, without the guesswork.</h1>
+   <p class="lead">Book online, show Alejandro the cut you want, and drop off in the morning. Your dog plays cage-free while they wait, and we text you when they're ready.</p>
+   <div class="cta"><a class="btn p" href="#book">Book a groom</a><button class="btn" data-go="s-look">Is my dog ready?</button></div>
+   <div class="opens" id="opens"></div>
+   <div class="under"><span><b>4.6</b> from 66 Google reviews</span><span><b>Tue–Sat</b> 10–5</span><span><b>Cage-free</b></span></div>
+  </div>
+  <figure class="photo hphoto" data-img="hero"><figcaption>Good dog, fresh groom</figcaption><div class="note"><b>Biscuit is ready.</b>Report card and photos are in your account.</div></figure>
+ </div></div>
+
+ <div class="wsec warm" id="s-feat"><div class="ws">
+  <div class="head"><div><h2 class="h2">How a visit works.</h2><p class="sub">Four steps, and no phone tag.</p></div><a class="btn" href="#book" style="border-radius:999px">Start booking</a></div>
+  <div class="strip"><figure class="photo" data-img="bath"><figcaption>Bath</figcaption></figure><figure class="photo" data-img="dry"><figcaption>Hand dry</figcaption></figure><figure class="photo" data-img="trim"><figcaption>Haircut</figcaption></figure></div>
+  <div class="steps5" style="margin-top:36px">
+   <div><div class="no"><svg><use href="#paw2"/></svg>01</div><h3>Show us the cut</h3><p>Upload a photo and pick a length when you book. It's saved for next time.</p></div>
+   <div><div class="no"><svg><use href="#paw2"/></svg>02</div><h3>Vaccines on file</h3><p>Every dog in the playroom is vaccinated. Upload records once.</p></div>
+   <div><div class="no"><svg><use href="#paw2"/></svg>03</div><h3>Drop off 10–12</h3><p>Follow your dog's place in today's queue from your phone.</p></div>
+   <div><div class="no"><svg><use href="#paw2"/></svg>04</div><h3>Ready text</h3><p>With a report card: coat, skin, nails, and before and after photos.</p></div>
+  </div>
+ </div></div>
+
+ <div class="wsec" id="s-queue"><div class="ws two2">
+  <div><h2 class="h2">Know when to come back.</h2><p class="sub">Alejandro grooms in drop-off order. Everyone sees the same live queue, so there's no calling to ask.</p><div class="qfoot" style="margin-top:22px"><i></i><span id="qDate"></span></div></div>
+  <div><div class="qlist" id="qRows"></div></div>
+ </div></div>
+
+ <div class="wsec warm" id="s-est"><div class="ws">
+  <div class="head"><div><h2 class="h2">Prices, before you book.</h2><p class="sub">Example prices by size and coat. The salon sets the final menu.</p></div></div>
+  <div class="est2"><div>
+   <div class="lab2">Size or coat</div><div class="seg2" id="eSize"></div>
+   <div class="lab2">Service</div><div class="seg2" id="eSvc"></div>
+   <div class="lab2">Add-ons</div><div class="seg2" id="eAdd"></div>
+  </div><div class="total" style="background:var(--panel)"><span class="mut sm">Estimated price</span><div class="big2" id="ePrice"></div><span class="sm mut" id="eTime"></span><div style="margin-top:20px"><a class="btn p" id="eBook" href="#book" style="border-radius:999px;background:var(--ink2);border-color:var(--ink2);color:light-dark(#fff,#121212);box-shadow:none">Book this groom</a></div></div></div>
+ </div></div>
+
+ <div class="wsec" id="s-meet"><div class="ws meet3">
+  <figure class="photo" data-img="meet"><figcaption>Scissor finish</figcaption></figure>
+  <div><div class="kick"><svg><use href="#paw2"/></svg>Your groomer</div><h2 class="h2" style="margin-top:14px">Alejandro remembers every dog.</h2><p class="sub">Regulars ask for him by name. He's patient with anxious and rescue dogs, honest about what a coat needs, and fair on price.</p>
+   <div class="nums"><div><b>21</b><span>reviews name him</span></div><div><b>56</b><span>five-star reviews</span></div><div><b>8</b><span>say "reasonably priced"</span></div></div></div>
+ </div></div>
+
+ <div class="wsec warm" id="s-revs"><div class="ws revs3">
+  <div><div class="score">4.6</div><div class="mut" style="margin-top:8px">66 reviews on Google</div><div class="rbars" id="rbars"></div><a href="https://www.google.com/maps/place/?q=place_id:ChIJxWapzKgG9YgRiVYvhqYxpXk" target="_blank" rel="noopener" style="display:inline-block;margin-top:16px;font-weight:600">Read them on Google →</a></div>
+  <div><h2 class="h2">What owners keep saying.</h2><div class="said" style="margin-top:22px">
+   <div><svg><use href="#paw2"/></svg><span><b>He remembers each dog's trim</b>Regulars rarely have to explain the cut twice.</span></div>
+   <div><svg><use href="#paw2"/></svg><span><b>Calm with nervous dogs</b>Owners of rescues say their dogs are happy to walk in.</span></div>
+   <div><svg><use href="#paw2"/></svg><span><b>Fair prices</b>Often called reasonably priced for the city.</span></div>
+   <div><svg><use href="#paw2"/></svg><span><b>Play, not cages</b>Dogs mix and play while they wait their turn.</span></div>
+  </div><p class="mut sm" style="margin-top:12px">Summarised from Google reviews.</p></div>
+ </div></div>
+
+ <div class="wsec" id="s-look"><div class="ws two2 look" style="align-items:start">
+  <div><h2 class="h2">Is my dog ready?</h2><p class="sub">Enter your phone number or your dog's name. Try "Biscuit".</p></div>
+  <div><form id="lookF"><input id="lookQ" placeholder="Phone number or dog's name" aria-label="Phone number or dog's name"><button class="btn">Check</button></form><div class="res" id="lookR"></div></div>
+ </div></div>
+
+ <div class="wsec warm" id="s-faq"><div class="ws two2" style="align-items:start">
+  <div><h2 class="h2">Good to know.</h2></div>
+  <div class="faq">
+   <details open><summary>When do I drop off and pick up?</summary><p>Drop off between 10:00 and 12:00. You'll get a text when your dog is ready. Pick up by 5:00 pm.</p></details>
+   <details><summary>Why do you need vaccine records?</summary><p>Dogs play together while they wait, so every dog needs current rabies, DHPP and Bordetella.</p></details>
+   <details><summary>What if the coat is matted?</summary><p>You choose when booking: shave it short and evenly, or have Alejandro text you first.</p></details>
+   <details><summary>What if the salon has to close?</summary><p>You'll get a text straight away with a link to pick a new time.</p></details>
+   <details><summary>Can my dog skip group play?</summary><p>Yes. Mention it when booking and they'll be kept separate.</p></details>
+  </div>
+ </div></div>
+
+ <div class="wsec" id="s-visit"><div class="ws">
+  <h2 class="h2" style="margin-bottom:30px">Visit us.</h2>
+  <div class="visit3"><div><h3>Address</h3><p>427 Moreland Ave NE #750<br>Atlanta, GA 30307</p><a href="https://www.google.com/maps/search/?api=1&query=427+Moreland+Ave+NE+750+Atlanta+GA+30307" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;font-weight:600">Get directions →</a></div>
+   <div><h3>Hours</h3><div class="hours" id="hours"></div></div>
+   <div><h3>Contact</h3><p>(470) 213-3940</p><p class="mut" style="font-size:14px;margin-top:6px">Or text the salon from your account.</p></div></div>
+ </div></div>
+
+ <div class="end"><div class="ws"><h2 class="h2">Ready for a fresh cut?</h2><div class="cta"><a class="btn p" href="#book">Book a groom</a></div></div></div>
+ <div class="ws"><div class="wfoot"><span>© Doggie Style Grooming Salon · Little Five Points, Atlanta</span><span>Photos: Freepik · Website and booking by TechieButler</span></div></div>
+ <div class="mbar"><a class="btn" href="#portal">My dog</a><a class="btn p" href="#book">Book a groom</a></div>
+</section>
+
+<!-- BOOKING -->
+<style>
+.bhead{background:var(--panel);border-bottom:1px solid var(--ln)}.bhead .logo{width:40px;height:40px}
+.bhead .in{max-width:1000px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.bk{max-width:1000px;margin:0 auto;padding:18px 20px 30px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.stepper{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--ln);overflow-x:auto}
+.stepper span{flex:none;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.stepper i{font-style:normal;width:20px;height:20px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;font-size:11px}
+.stepper span.on{color:var(--ink);font-weight:600}.stepper span.on i{background:var(--pri);border-color:var(--pri);color:var(--priInk)}
+.stepper span.dn i{background:var(--okbg);border-color:var(--okbg);color:var(--ok)}
+.stepper span+span::before{content:"";width:16px;height:1px;background:var(--ln);margin-right:6px}
+.q{font-weight:600;margin:14px 0 6px}
+.list{display:grid;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--ln);border-radius:11px;transition:border-color .15s,background .15s;background:var(--panel);padding:9px 12px;cursor:pointer}
+.opt:hover{background:var(--hov)}.opt .rd{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--mut);margin-top:2px}
+.opt.cb .rd{border-radius:4px}.opt.on{border-color:var(--pri);background:var(--pribg)}.opt.on .rd{border:5px solid var(--pri)}.opt.cb.on .rd{border:0;background:var(--pri)}
+.opt .tx{flex:1}.opt .tx span{display:block;font-size:13px;color:var(--mut)}.opt .pr{font-weight:500;white-space:nowrap}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.day{flex:none;width:86px;border:1px solid var(--ln);border-radius:11px;background:var(--panel);padding:6px;text-align:center;cursor:pointer;font-size:13px}
+.day b{display:block}.day span{color:var(--mut);font-size:12px}.day.on{border-color:var(--pri);background:var(--pribg)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-top:10px}
+.slot{min-height:38px;border:1px solid var(--ln);border-radius:9px;background:var(--panel);cursor:pointer;font-weight:500}
+.slot.on{background:var(--pri);border-color:var(--pri);color:var(--priInk)}.slot:disabled{color:var(--mut);text-decoration:line-through;cursor:not-allowed;background:var(--hov)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--ln);cursor:pointer}
+.chk input{width:16px;height:16px;min-height:0;flex:none;margin-top:3px;accent-color:#c8452f}
+.sum .row{display:flex;justify-content:space-between;gap:10px;padding:7px 14px;border-bottom:1px solid var(--ln)}
+.sum .tot{font-weight:600;font-size:16px;border:0}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-top:8px}
+.foot{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;border-top:1px solid var(--ln)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.binfo{max-width:1000px;margin:0 auto;padding:0 20px 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.bk,.binfo{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-book">
+ <div class="bhead"><div class="in"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><div><b>Doggie Style Grooming Salon</b><div class="mut sm">427 Moreland Ave NE #750 · Tue–Sat 10:00–5:00 · 4.6 on Google</div></div><span class="mut sm" style="margin-left:auto">book.doggiestylel5p.com</span></div></div><span class="mut sm" style="margin-left:auto">book.thecaninehouseofstyle.com</span></div></div>
+ <div class="bk" id="bkWrap"><div class="panel" id="bkMain"></div><aside class="panel sum" id="bkSum"></aside></div>
+ <div class="binfo">
+  <div class="panel" id="s-price"><div class="ph"><h3>Prices</h3><span class="mut sm">example prices, set by the salon</span></div><div class="pb"><label class="l" for="pfBreed">Size or coat</label><select id="pfBreed"></select><p class="mut sm" id="pfNote" style="margin:8px 0 0"></p></div><table><tbody id="pfRows"></tbody></table></div>
+  <div class="panel"><div class="ph"><h3>Good to know</h3></div><table><tbody>
+   <tr><td><b>Vaccines</b></td><td>Dogs play together cage-free, so rabies, DHPP and Bordetella records are needed before the first visit.</td></tr>
+   <tr><td><b>Drop-off</b></td><td>Between 10:00 and 12:00. Alejandro grooms in order; we text when your dog is ready.</td></tr>
+   <tr><td><b>Pickup</b></td><td>By 5:00 pm, Tuesday to Saturday.</td></tr>
+  </tbody></table></div>
+ </div>
+</section>
+
+<!-- PORTAL -->
+<style>
+.pt{max-width:1000px;margin:0 auto;padding:18px 20px 60px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.track{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0}
+.track div{font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.track i{width:22px;height:22px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;background:var(--panel)}
+.track i svg{width:14px;height:14px}
+.track .dn i{background:var(--pri);border-color:var(--pri);color:var(--priInk)}.track .dn{color:var(--ink)}.track .cur i{border:2px solid var(--pri)}.track .cur{color:var(--ink);font-weight:600}
+.ph2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 14px 0}
+.ph2 div{aspect-ratio:4/3;border-radius:6px;background:var(--hov);display:grid;place-items:center;color:var(--mut);font-size:12px;border:1px dashed var(--ln)}
+.chat{display:grid;gap:6px;padding:12px 14px}.chat p{margin:0;padding:7px 10px;border-radius:8px;max-width:88%;font-size:13px}
+.chat .me{background:var(--pri);color:var(--priInk);justify-self:end}.chat .them{background:var(--hov)}
+@media(max-width:820px){.pt{grid-template-columns:1fr}.track{grid-template-columns:repeat(3,1fr);row-gap:10px}}
+</style>
+<section class="view" id="v-portal">
+ <div class="bhead"><div class="in"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><div><b>My account</b><div class="mut sm">Doggie Style Grooming Salon</div></div><div class="av" style="margin-left:auto">JR</div><span class="sm">Jordan Reyes</span></div></div>
+ <div class="pt" id="ptWrap"></div>
+</section>
+
+<!-- RESEARCH -->
+<section class="view" id="v-research"><div class="page" id="rsWrap"></div></section>
+
+<!-- MODAL, TOUR, TOAST -->
+<style>
+#modal{position:fixed;inset:0;z-index:70;background:#0006;display:none;align-items:center;justify-content:center;padding:16px}
+#modal .box{background:var(--panel);border:1px solid var(--ln);border-radius:16px;width:min(480px,100%);max-height:90vh;overflow:auto;box-shadow:0 12px 40px #0004}
+#modal .fld{margin-bottom:12px}
+#hole{position:fixed;z-index:80;border-radius:14px;border:2px solid var(--pri);box-shadow:0 0 0 9999px #0005;pointer-events:none;transition:all .2s;display:none}
+#pop{position:fixed;z-index:85;right:18px;bottom:18px;width:min(370px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--ln);border-radius:16px;box-shadow:0 12px 40px #0005;display:none}
+#pop .pbd{padding:14px 16px}#pop .k{font-size:12px;color:var(--mut);margin-bottom:4px}#pop h3{margin-bottom:6px}
+#pop .why{margin:8px 0;padding:8px 10px;background:var(--hov);border-radius:6px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#18181b;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:90;max-width:min(92vw,440px);display:none;box-shadow:0 6px 20px #0004}
+</style>
+<div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+<div id="hole"></div><div id="pop" role="dialog" aria-live="polite"></div><div class="toast" id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null?'Quote':'$'+n.toLocaleString('en-US');
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtD=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const isWk=d=>d.getDay()>=2&&d.getDay()<=6;
+let TODAY=new Date();TODAY.setHours(0,0,0,0);while(!isWk(TODAY))TODAY=addDays(TODAY,1);const TK=dkey(TODAY);
+const nextBiz=(f,n)=>{const o=[];let d=new Date(f);while(o.length<n){if(isWk(d))o.push(new Date(d));d=addDays(d,1)}return o};
+const prevBiz=(f,n)=>{let d=new Date(f),c=0;while(c<n){d=addDays(d,-1);if(isWk(d))c++}return d};
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};const pick=a=>a[Math.floor(rnd()*a.length)];
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
+const t2m=t=>{const [h,m]=t.split(':').map(Number);return (h<8?h+12:h)*60+m};
+const m2t=m=>{let h=Math.floor(m/60),mm=m%60,ap=h>=12?'pm':'am';h=h>12?h-12:h;return h+':'+String(mm).padStart(2,'0')+' '+ap};
+
+/* catalogue: example prices, set by the salon */
+const BREEDS=[{n:'Small (under 20 lb)',sz:'S',p:[35,55,15]},{n:'Medium (20–50 lb)',sz:'M',p:[45,65,15]},{n:'Large (50–90 lb)',sz:'L',p:[60,80,20]},{n:'Giant (90 lb and up)',sz:'G',p:[75,100,20]},{n:'Doodle or curly coat',sz:'L',p:[60,90,20],curly:1},{n:'Puppy (first groom)',sz:'S',p:[30,40,15],pup:1}];
+const SVC=['Bath and tidy','Full groom','Nails and tidy'];
+const LENGTHS=['Short all over','Medium, keep the shape','Just a tidy, keep length','Match my photo exactly'];
+const ADDONS=[{id:'flea',n:'Flea and tick bath',p:()=>10},{id:'shed',n:'De-shed treatment',p:b=>b.sz==='S'?10:15},{id:'teeth',n:'Teeth brushing',p:()=>10}];
+const GROOMERS=[{id:'alejandro',n:'Alejandro',cap:8}];
+const CAP=8;
+const SLOTS=['10:00','10:30','11:00','11:30','12:00'];
+const STAT=['Booked','Checked in','Bath','Drying','Haircut','Ready','Picked up'];
+const dur=(b,s)=>s===2?20:s===0?({S:45,M:55,L:70,G:90}[b.sz]):({S:70,M:85,L:100,G:130}[b.sz]+(b.curly?20:0));
+const priceOf=a=>{const b=BREEDS[a.breed];let t=b.p[a.svc];return t+(a.addons||[]).reduce((s,id)=>s+ADDONS.find(x=>x.id===id).p(b),0)};
+const gName=()=>'Alejandro';
+
+/* sample data */
+const FIRST=['Jordan','Priya','Marcus','Elena','Devon','Grace','Hank','Aisha','Ben','Carla','Omar','Leah','Nate','Sofia','Tom','Rita','Kyle','Mina'];
+const LAST=['Reyes','Shah','Bell','Novak','Price','Kim','Ward','Okafor','Lowe','Diaz','Haddad','Stone','Park','Ruiz','Ford','Moss','Grant','Cho'];
+const PETS=['Biscuit','Luna','Otis','Pepper','Norman','Winston','Rosie','Bear','Coco','Ziggy','Hazel','Maple','Teddy','Olive','Louie','Nala','Gus','Pippa','Milo','Daisy','Rocky','Ivy','Bella','Charlie','Sadie','Murphy','Penny','Toby','Willow','Baxter','Lola','Finn','Ruby','Oscar','Stella','Benny','Mabel','Archie'];
+const clients=[],appts=[],msgs=[],waitlist=[],reports=[],closed=[];let cid=1,aid=1,pid=1;
+FIRST.forEach((f,i)=>{const c={id:cid++,name:f+' '+LAST[i],phone:'(470) 555-'+String(1200+i*41).slice(-4),pets:[],pref:pick(['Text','Text + email','Text']),card:rnd()>.4};const np=rnd()>.8?2:1;for(let k=0;k<np;k++)c.pets.push({id:pid++,name:PETS[(i*2+k)%PETS.length],breed:Math.floor(rnd()*6),vax:rnd()>.12?'ok':pick(['missing','expired']),solo:rnd()>.85,notes:pick(['Teddy face, keep ears long','Nervous with dryers, go slow','Short summer cut','Sensitive skin on belly','Wiggly for nails, file instead','Keep tail full','Rescue, needs a calm start'])});clients.push(c)});
+const jordan=clients[0];jordan.card=true;jordan.pref='Text + email';jordan.pets=[{id:pid++,name:'Biscuit',breed:4,vax:'ok',notes:'Teddy face, 1 inch body, ears rounded. Photo on file.'}];
+const allPets=()=>clients.flatMap(c=>c.pets.map(p=>({c,p})));
+const cOf=id=>clients.find(c=>c.id===id);const petOf=a=>cOf(a.cid).pets.find(p=>p.id===a.pid);
+function mk(c,p,date,time,svc,status,pay){const a={id:aid++,cid:c.id,pid:p.id,date,time,groomer:'alejandro',breed:p.breed,svc,len:Math.floor(rnd()*4),addons:rnd()>.7?[pick(['teeth','shed'])]:[],status,flea:rnd()>.08,photo:svc===1&&rnd()>.35,agreed:status>0,pay};a.price=priceOf(a);appts.push(a);return a}
+const days=[];for(let i=10;i>=1;i--)days.push(prevBiz(TODAY,i));days.push(TODAY);nextBiz(addDays(TODAY,1),5).forEach(d=>days.push(d));
+const used=new Set();
+days.forEach(d=>{const k=dkey(d),past=d<TODAY,isT=k===TK;const n=isT?7:5+Math.floor(rnd()*3);for(let ix=0;ix<n;ix++){const cp=pick(allPets());if(cp.c===jordan||used.has(k+cp.p.id))continue;used.add(k+cp.p.id);
+ const st=past?6:isT?[6,5,4,3,1,1,0][ix]??0:0;
+ let pay={status:'paid',method:pick(['Card on file','Visa','Cash','Pay link']),on:k};
+ if(past&&rnd()<.14)pay={status:rnd()>.5?'overdue':'pending',method:null,sent:rnd()>.5?1:0};
+ if(!past)pay={status:'pending',method:null};
+ if(isT&&st>=5&&rnd()>.4)pay={status:'paid',method:'Card on file',on:k};
+ mk(cp.c,cp.p,k,SLOTS[Math.min(4,Math.floor(ix/1.6))],cp.p.breed===5?0:pick([0,1,1,2]),st,pay)}});
+const jA=mk(jordan,jordan.pets[0],TK,'10:30',1,1,{status:'pending',method:null});jA.addons=['teeth'];jA.price=priceOf(jA);jA.flea=true;jA.photo=true;jA.len=3;jA.agreed=true;
+const p2=dkey(prevBiz(TODAY,30));const jo=mk(jordan,jordan.pets[0],p2,'10:00',1,6,{status:'paid',method:'Card on file',on:p2});jo.photo=true;
+appts.filter(a=>a.status>=5).forEach(a=>reports.push({aid:a.id,mats:'None',skin:'Healthy',nails:'Trimmed and filed',issue:'',note:'Played well in the group. Style notes saved.'}));
+reports.push({aid:jo.id,mats:'Light tangles behind ears, brushed out',skin:'Healthy',nails:'Trimmed and filed',issue:'',note:'Teddy face, 1 inch body as in your photo.'});
+const now=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+function log(cid,kind,body,state='sent',when,from='salon'){msgs.unshift({cid,kind,body,state,when:when||('Today '+now()),ch:cOf(cid).pref.startsWith('Text')?'Text':'Email',from})}
+/* queue: one groomer works dogs in drop-off order */
+const NOWM=t2m('12:00');/* demo clock: midday */
+function queue(k){const l=appts.filter(a=>a.date===k&&a.status<6).sort((a,b)=>t2m(a.time)-t2m(b.time)||a.id-b.id);let t=k===TK?NOWM:t2m('10:15');l.forEach(a=>{if(a.status>=5){a.eta=null;return}const b=BREEDS[a.breed],d=dur(b,a.svc);t=Math.max(t,t2m(a.time)+15)+(a.status>=2?Math.round(d*(5-a.status)/4):d);a.eta=Math.min(t,t2m('4:45'))});return l}
+queue(TK).forEach((a,i)=>{const p=petOf(a);log(a.cid,'Reminder',`${p.name} is booked for drop-off at ${a.time} today. Please bring vaccine records if they are not on file.`,'sent','Today 8:00 am');if(a.status===5)log(a.cid,'Ready',`${p.name} is ready! Report card is in your account. Pick up by 5:00 pm.`,'sent','Today 12:20 pm')});
+const tmw=nextBiz(addDays(TODAY,1),1)[0];
+appts.filter(a=>a.date===dkey(tmw)).forEach(a=>{const p=petOf(a);log(a.cid,'Prep',`${p.name}'s groom is tomorrow, drop-off ${a.time}. Reply with any change to the cut.`,'scheduled','Today 5:00 pm')});
+appts.filter(a=>a.pay.status==='overdue').forEach(a=>log(a.cid,'Payment',`Reminder: ${money(a.price)} is due for ${petOf(a).name}'s visit on ${fmtD(fromKey(a.date))}. Pay here: pay.dsg.demo/${a.id}`,'sent','Yesterday 10:00 am'));
+log(clients[5].id,'Inbox',`Hi! Can ${clients[5].pets[0].name} get the same cut as last time but shorter on the ears?`,'sent','Today 9:12 am','client');
+log(clients[9].id,'Inbox','Running 15 min late for drop-off, sorry!','sent','Today 9:48 am','client');
+[[3,'Next opening'],[7,'Any Saturday'],[11,'This week']].forEach(([i,w])=>waitlist.push({cid:clients[i].id,pet:clients[i].pets[0].name,w,offered:false}));
+
+/* real review data (Google, read Dec 2026) */
+const GSTARS=[4,1,2,3,56];
+const REVIEWS=[
+ {s:2,theme:'Haircut request lost',sum:'Cut agreed by phone and again at drop-off with photos; the dogs came back bathed only, with no record of the request, and the owner paid for baths.'},
+ {s:3,theme:'Nails bled, not mentioned',sum:'Puppy\'s nails were cut so short they bled, and nobody mentioned it at pickup.'},
+ {s:3,theme:'Inconsistent cuts',sum:'First visit was great; the second round of cuts was uneven and inconsistent.'},
+ {s:1,theme:'Playroom conditions',sum:'A passer-by saw about ten dogs in one kennel area with a fan and no air conditioning on a very hot day.'},
+ {s:1,theme:'Closed at appointment time',sum:'Owner arrived for a booked appointment and the salon was closed.'}];
+const PAINS=[
+ ['No website; booking by phone','Lead sheet lists no website. A free pages.dev site exists but only says "Call to book". Closures have been announced on Facebook only.','A real website with online booking, hours, prices and live queue','site'],
+ ['Haircut requests get lost','2-star review: cut discussed by phone and at drop-off with photos, but only a bath was done and there was no record. A 3-star review calls later cuts uneven.','Photo, length and notes saved at booking, shown in the queue and confirmed at check-in','book'],
+ ['Owners don\'t know when to pick up','Regulars say they drop off in the morning and wait to hear back. One owner called after 5 hours and was told 30 more minutes.','Live queue with each dog\'s place and estimated ready time; ready text','portal'],
+ ['Issues not mentioned at pickup','3-star review: nails cut until they bled, not mentioned.','Report card before pickup with nails and injury fields; owner texted at once','admin'],
+ ['Group play worries','Reviews mention about ten dogs together, no vet records asked, no air conditioning, and drool on just-bathed dogs.','Vaccine records required at booking, playroom count with a cap, "solo" flag for dogs that shouldn\'t mix','admin'],
+ ['Surprise closures','1-star: arrived for an appointment and the salon was closed. Facebook posts announce closures for a week at a time.','"Close a day" texts every booked owner and offers a new time','admin'],
+ ['Reviews mostly unanswered','66 Google reviews, 1 owner reply.','Reply drafts and automatic review requests after clean visits','admin'],
+ ['Strength to lead with','56 five-star reviews; Alejandro named in 21; "reasonably priced" in 8; praised with anxious and rescue dogs; cage-free play.','Alejandro front and centre, cage-free play as a feature, fair prices shown','site']];
+
+/* router */
+const VIEWS=['admin','site','book','portal','research'];
+function go(v){if(!VIEWS.includes(v))v='admin';document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));R[v]();if(!tour.on)scrollTo(0,0)}
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+const B=(t,c='')=>`<span class="badge ${c}">${t}</span>`;
+const STC=['','info','info','info','info','ok',''];
+const NEXT=['Check in','Start bath','Start drying','Start haircut','Mark ready','Picked up'];
+const VAX={ok:['Vaccines ok','ok'],missing:['Vaccines missing','bad'],expired:['Vaccine expired','warn']};
+
+/* ============ ADMIN ============ */
+let sub='today',payF='due',msgF='all',cq='',pq='';
+const SUBS=[['today','Today','i-cal'],['customers','Customers','i-users'],['payments','Payments','i-pay'],['messages','Messages','i-msg'],['reviews','Reviews','i-star'],['auto','Automations','i-bolt']];
+const due=()=>appts.filter(a=>a.pay.status!=='paid'&&(a.date<TK||(a.date===TK&&a.status>=5)));
+const inbox=()=>msgs.filter(m=>m.from==='client'&&!m.done);
+function admin(){const dn=due().length,ib=inbox().length;
+ $('#side').innerHTML=`<div class="brand"><div><span>Location</span><b>Little Five Points</b></div></div>`+SUBS.map(([k,l,ic])=>`<button data-s="${k}" class="${sub===k?'on':''}"><svg><use href="#${ic}"/></svg>${l}${k==='payments'&&dn?`<span class="ct">${dn}</span>`:''}${k==='messages'&&ib?`<span class="ct">${ib}</span>`:''}</button>`).join('')+`<div class="me"><div class="av">AL</div><div>Alejandro<br><span class="mut">Groomer, owner</span></div></div>`;
+ const title=SUBS.find(s=>s[0]===sub)[1];
+ $('#top').innerHTML=`<div><h1>${title}</h1><div class="mut sm">${fmtD(TODAY)} · open 10:00–5:00</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="sr"><svg><use href="#i-search"/></svg><input id="gsearch" placeholder="Search owners or dogs" aria-label="Search owners or dogs"></div>${sub==='today'?'<button class="btn" id="closeDay">Close a day</button>':''}<a class="btn p" href="#book">New booking</a></div>`;
+ $('#gsearch').onkeydown=e=>{if(e.key==='Enter'){cq=e.target.value;sub='customers';admin()}};
+ const cd=$('#closeDay');if(cd)cd.onclick=openClose;
+ ({today:aToday,customers:aCust,payments:aPay,messages:aMsg,reviews:aRev,auto:aAuto})[sub]()}
+function prepCell(a){const p=petOf(a),o=[];
+ o.push(B(...VAX[p.vax]));
+ o.push(a.flea?B('Flea ok','ok'):B('Flea not confirmed','warn'));
+ if(a.svc===1)o.push(a.photo?B('Style photo','pri'):B('No photo'));
+ if(a.svc===1)o.push(a.agreed?B('Cut agreed','ok'):B('Confirm cut at check-in','warn'));
+ if(p.solo)o.push(B('Keep solo','warn'));
+ const rp=reports.find(r=>r.aid===a.id);if(rp&&rp.issue)o.push(B('Incident','bad'));
+ return `<div class="prep">${o.join('')}</div>`}
+function sched(a,i){const c=cOf(a.cid),p=petOf(a),b=BREEDS[a.breed];
+ return `<tr><td class="nw"><b>#${i+1}</b><br><span class="mut sm">in ${a.time}</span></td><td><b>${esc(p.name)}</b> <span class="mut sm">${esc(b.n)}</span><br><span class="sm">${esc(c.name)}</span></td><td>${SVC[a.svc]}<br><span class="mut sm">${a.svc===1?LENGTHS[a.len]:''}</span></td><td>${prepCell(a)}</td><td>${B(STAT[a.status],STC[a.status])}<br><span class="mut sm">${a.status>=5?'done':'ready ~'+m2t(a.eta)}</span></td><td class="n">${a.status<6?`<button class="btn sm ${a.status===4?'p':''}" data-adv="${a.id}">${NEXT[a.status]}</button>`:''}</td></tr>`}
+function msgRow(m){return `<div class="rw"><div style="flex:1"><div class="sm"><b>${esc(cOf(m.cid).name)}</b> <span class="mut">· ${m.from==='client'?'from owner':m.kind} · ${m.state==='sent'?'':'scheduled '}${esc(m.when)}</span></div><div class="sm">${esc(m.body)}</div></div>${m.from==='client'&&!m.done?`<button class="btn sm" data-reply="${msgs.indexOf(m)}">Reply</button>`:''}</div>`}
+function aToday(){const all=appts.filter(a=>a.date===TK),q=queue(TK),done=all.filter(a=>a.status===6),d=due();
+ const inRoom=all.filter(a=>a.status>=1&&a.status<6);
+ $('#work').innerHTML=`<div class="kpis" id="kpi"><div class="panel kpi"><span>Dogs today</span><b>${all.length} <span class="mut sm">of ${CAP}</span></b></div><div class="panel kpi"><span>In the playroom</span><b>${inRoom.length}</b></div><div class="panel kpi"><span>Ready for pickup</span><b>${all.filter(a=>a.status===5).length}</b></div><div class="panel kpi"><span>Expected today</span><b>${money(all.reduce((s,a)=>s+a.price,0))}</b></div><div class="panel kpi"><span>Payments due</span><b>${money(d.reduce((s,a)=>s+a.price,0))}</b></div></div>
+ <div class="split"><div class="panel" id="tList"><div class="ph"><h3>Grooming queue</h3><div style="display:flex;gap:8px;align-items:center"><span class="mut sm">${done.length} picked up</span><button class="btn sm" id="sendEta">Text ETAs to owners</button></div></div><div class="scroll"><table class="stack"><thead><tr><th>Queue</th><th>Dog / owner</th><th>Service</th><th>Checks</th><th>Status</th><th></th></tr></thead><tbody>${q.map(sched).join('')||'<tr><td colspan="6" class="mut">Nobody in the queue.</td></tr>'}</tbody></table></div></div>
+ <div class="stackp">
+  <div class="panel" id="tRoom"><div class="ph"><h3>Playroom</h3>${B(inRoom.length+' of '+CAP,inRoom.length>=CAP?'bad':'ok')}</div>${inRoom.map(a=>{const p=petOf(a);return `<div class="rw sm"><div style="flex:1"><b>${esc(p.name)}</b> <span class="mut">${esc(BREEDS[a.breed].n)}</span><br><span class="mut">${a.status>=3?'Bathed: clean zone':'Waiting, group play'}</span></div><div class="prep">${B(...VAX[p.vax])}${p.solo?B('Solo','warn'):''}</div></div>`}).join('')||'<div class="empty">Playroom is empty.</div>'}<div class="empty" style="border-top:1px solid var(--ln)">Bathed dogs move to the clean zone so they stay fresh.</div></div>
+  <div class="panel" id="tIn"><div class="ph"><h3>Inbox</h3>${B(inbox().length+' new',inbox().length?'pri':'')}</div>${inbox().map(msgRow).join('')||'<div class="empty">No new messages.</div>'}</div>
+  <div class="panel" id="tPay"><div class="ph"><h3>Payments due</h3><button class="btn sm" data-s="payments">View all</button></div>${d.slice(0,4).map(a=>`<div class="rw"><div style="flex:1" class="sm"><b>${esc(cOf(a.cid).name)}</b> <span class="mut">· ${esc(petOf(a).name)}</span><br><span class="mut">${fmtD(fromKey(a.date))}</span> ${a.pay.status==='overdue'?B('Overdue','bad'):B('Due','warn')}</div><b class="nw">${money(a.price)}</b><button class="btn sm" data-payrem="${a.id}">Remind</button></div>`).join('')||'<div class="empty">Nothing due.</div>'}</div>
+  <div class="panel"><div class="ph"><h3>Waitlist</h3><span class="mut sm">${waitlist.filter(w=>!w.offered).length} waiting</span></div>${waitlist.map((w,i)=>`<div class="rw"><div style="flex:1" class="sm"><b>${esc(cOf(w.cid).name)}</b> <span class="mut">· ${esc(w.pet)}</span><br><span class="mut">${esc(w.w)}</span></div>${w.offered?B('Offered','ok'):`<button class="btn sm" data-offer="${i}">Offer slot</button>`}</div>`).join('')}</div>
+ </div></div>`;
+ $('#sendEta').onclick=()=>{const Q=queue(TK),l=Q.filter(a=>a.status<5);l.forEach(a=>log(a.cid,'ETA',`${petOf(a).name} is #${Q.indexOf(a)+1} in today's queue. Estimated ready around ${m2t(a.eta)}. We'll text when done.`));toast(l.length+' owners got their estimated ready time');admin()}}
+function aCust(){const rows=clients.filter(c=>!cq||(c.name+c.phone+c.pets.map(p=>p.name).join(' ')).toLowerCase().includes(cq.toLowerCase())).map(c=>{const my=appts.filter(a=>a.cid===c.id);const last=my.filter(a=>a.date<TK||a.status===6).sort((a,b)=>a.date<b.date?1:-1)[0];const next=my.filter(a=>a.date>=TK&&a.status<6).sort((a,b)=>a.date>b.date?1:-1)[0];const bal=my.filter(a=>a.pay.status!=='paid'&&(a.date<TK||a.status>=5)).reduce((s,a)=>s+a.price,0);const spent=my.filter(a=>a.pay.status==='paid').reduce((s,a)=>s+a.price,0);
+ return `<tr><td><b>${esc(c.name)}</b><br><span class="mut sm">${esc(c.phone)}</span></td><td>${c.pets.map(p=>`<b>${esc(p.name)}</b> <span class="mut sm">${esc(BREEDS[p.breed].n)}</span> ${B(...VAX[p.vax])}<br><span class="sm mut">${esc(p.notes)}</span>`).join('<br>')}</td><td class="nw">${last?fmtD(fromKey(last.date)):'—'}</td><td class="nw">${next?fmtD(fromKey(next.date))+', '+next.time:`<button class="btn sm" data-rebook="${c.id}">Send rebook text</button>`}</td><td>${esc(c.pref)}${c.card?'<br>'+B('Card on file'):''}</td><td class="n">${money(spent)}</td><td class="n">${bal?B(money(bal),'bad'):'<span class="mut">$0</span>'}</td></tr>`}).join('');
+ $('#work').innerHTML=`<div class="panel" id="cTable"><div class="ph"><input id="cq" placeholder="Filter by owner, phone or dog" value="${esc(cq)}" aria-label="Filter customers" style="max-width:300px"><span class="mut sm">${clients.length} owners · ${allPets().length} dogs · ${allPets().filter(x=>x.p.vax!=='ok').length} need vaccine records</span></div><div class="scroll"><table class="stack"><thead><tr><th>Owner</th><th>Dogs, vaccines and style notes</th><th>Last visit</th><th>Next visit</th><th>Reminders</th><th class="n">Paid to date</th><th class="n">Balance</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="mut">No match.</td></tr>'}</tbody></table></div></div>`;
+ const q=$('#cq');q.oninput=()=>{cq=q.value;const p=q.selectionStart;aCust();const n=$('#cq');n.focus();n.setSelectionRange(p,p)}}
+function aPay(){const all=appts.filter(a=>a.date<=TK).sort((a,b)=>a.date<b.date?1:-1),paid=all.filter(a=>a.pay.status==='paid'),d=due(),od=d.filter(a=>a.pay.status==='overdue'),wk=dkey(prevBiz(TODAY,5));
+ let list=payF==='due'?d:payF==='overdue'?od:payF==='paid'?paid:all;if(pq)list=list.filter(a=>(cOf(a.cid).name+petOf(a).name).toLowerCase().includes(pq.toLowerCase()));
+ $('#work').innerHTML=`<div class="kpis"><div class="panel kpi"><span>Collected this week</span><b>${money(paid.filter(a=>a.date>wk).reduce((s,a)=>s+a.price,0))}</b></div><div class="panel kpi"><span>Collected, last 3 weeks</span><b>${money(paid.reduce((s,a)=>s+a.price,0))}</b></div><div class="panel kpi"><span>Due (${d.length})</span><b>${money(d.reduce((s,a)=>s+a.price,0))}</b></div><div class="panel kpi"><span>Overdue (${od.length})</span><b style="color:var(--bad)">${money(od.reduce((s,a)=>s+a.price,0))}</b></div></div>
+ <div class="panel"><div class="ph" style="border:0;padding-bottom:0"><div class="tabs2" style="margin:0;border:0">${[['due','Due'],['overdue','Overdue'],['paid','Paid'],['all','All payments']].map(([k,l])=>`<button data-pf="${k}" class="${payF===k?'on':''}">${l}</button>`).join('')}</div><button class="btn sm p" id="remAllPay">Send pay links to all unpaid</button></div>
+ <div class="ph" style="border-top:1px solid var(--ln)"><input id="pq" placeholder="Filter by owner or dog" value="${esc(pq)}" aria-label="Filter payments" style="max-width:300px"><span class="mut sm">Card on file is charged at pickup</span></div>
+ <div class="scroll" id="pTable"><table class="stack"><thead><tr><th>Date</th><th>Owner</th><th>Service</th><th>Status</th><th>Method</th><th class="n">Amount</th><th></th></tr></thead><tbody>${list.map(a=>`<tr><td class="nw">${fmtD(fromKey(a.date))}</td><td><b>${esc(cOf(a.cid).name)}</b><br><span class="mut sm">${esc(petOf(a).name)}</span></td><td>${SVC[a.svc]}</td><td>${a.pay.status==='paid'?B('Paid','ok'):a.pay.status==='overdue'?B('Overdue','bad'):B('Due','warn')}${a.pay.sent?`<br><span class="mut sm">reminded ×${a.pay.sent}</span>`:''}</td><td>${a.pay.method||'—'}</td><td class="n"><b>${money(a.price)}</b></td><td class="n">${a.pay.status!=='paid'?`<button class="btn sm" data-payrem="${a.id}">Remind</button> <button class="btn sm" data-paid="${a.id}">Mark paid</button>`:'<span class="mut sm">Receipt sent</span>'}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Nothing here.</td></tr>'}</tbody></table></div></div>`;
+ const q=$('#pq');q.oninput=()=>{pq=q.value;const p=q.selectionStart;aPay();const n=$('#pq');n.focus();n.setSelectionRange(p,p)}}
+function aMsg(){const list=msgs.filter(m=>msgF==='all'||(msgF==='inbox'?m.from==='client':msgF==='scheduled'?m.state==='scheduled':m.kind==='Payment'));
+ $('#work').innerHTML=`<div class="panel" id="mList"><div class="ph" style="padding-bottom:0;border:0"><div class="tabs2" style="margin:0;border:0">${[['all','All'],['inbox','From owners'],['scheduled','Scheduled'],['payment','Payment']].map(([k,l])=>`<button data-mf="${k}" class="${msgF===k?'on':''}">${l}</button>`).join('')}</div><button class="btn sm" data-s="auto">Automations</button></div>
+ <div class="scroll" style="border-top:1px solid var(--ln)"><table class="stack"><thead><tr><th>When</th><th>Owner</th><th>Type</th><th>Message</th><th></th></tr></thead><tbody>${list.map(m=>`<tr><td class="nw">${esc(m.when)}</td><td><b>${esc(cOf(m.cid).name)}</b></td><td>${m.from==='client'?B('From owner','pri'):B(m.kind,m.state==='scheduled'?'warn':'')}</td><td>${esc(m.body)}</td><td class="n">${m.from==='client'&&!m.done?`<button class="btn sm" data-reply="${msgs.indexOf(m)}">Reply</button>`:m.state==='scheduled'?'<span class="mut sm">scheduled</span>':'<span class="mut sm">sent · '+m.ch.toLowerCase()+'</span>'}</td></tr>`).join('')}</tbody></table></div></div>`}
+function aRev(){const tot=GSTARS.reduce((a,b)=>a+b,0),mx=Math.max(...GSTARS);
+ $('#work').innerHTML=`<div class="kpis"><div class="panel kpi"><span>Google rating</span><b>4.6 <span class="mut sm">(${tot})</span></b></div><div class="panel kpi"><span>New reviews, last 12 months</span><b>5</b></div><div class="panel kpi"><span>Owner replies</span><b style="color:var(--bad)">1</b></div><div class="panel kpi"><span>Alejandro named in</span><b>21 <span class="mut sm">reviews</span></b></div></div>
+ <div class="split"><div class="panel" id="rvList"><div class="ph"><h3>Unanswered complaints</h3><button class="btn sm p" id="askRev">Request reviews from today's clients</button></div>${REVIEWS.map((r,i)=>`<div class="rw" style="display:block"><div class="sm">${'★'.repeat(r.s)}<span class="mut">${'★'.repeat(5-r.s)}</span> ${B(r.theme,'bad')}</div><div style="margin:4px 0">${r.sum}</div>${r.reply?`<div class="reply"><b>Draft reply</b><br>${esc(r.reply)}<br><span class="mut">Post from Google Business Profile once it's connected.</span></div>`:`<button class="btn sm" data-rv="${i}">Draft reply</button>`}</div>`).join('')}<div class="empty">Summarised from Google, not quoted.</div></div>
+ <div class="panel"><div class="ph"><h3>Star breakdown</h3><span class="mut sm">Google</span></div><div class="pb bars">${[5,4,3,2,1].map(s=>`<div><span>${s}★</span><i class="${s<=2?'lo':''}" style="width:${Math.max(2,GSTARS[s-1]/mx*100)}%"></i><span class="n">${GSTARS[s-1]}</span></div>`).join('')}<p class="mut sm" style="margin-top:12px">"Reasonably priced" comes up in 8 positive reviews.</p></div></div></div>`}
+const AUTOS=[['Booking confirmation','Instant text with date, drop-off window, estimate and the saved haircut request.',1],['Vaccine reminder','Asks for records at booking and again 3 days before if they are missing or expired.',1],['Day-before reminder','Drop-off window and "reply with any change to the cut".',1],['Queue ETA','Each owner\'s place in the queue and estimated ready time, updated as the day moves.',1],['Ready + report card','Coat, skin, nails and any nick, with before and after photos.',1],['Incident alert','If a nick or quick-cut nail is logged, the owner is texted before pickup.',1],['Closure notice','If the salon closes a day, every booked owner gets a text and a link to pick a new time.',1],['4:30 pm pickup nudge','For dogs still waiting before the 5:00 close.',1],['Pay link','After pickup when there is no card on file, then again in 3 days.',1],['Review request','Two hours after a clean report card.',1],['Rebook reminder',"Based on each dog's usual cut cycle.",1],['Waitlist offer','When someone cancels, text the first match.',0]];
+function aAuto(){$('#work').innerHTML=`<div class="panel" id="autoList">${AUTOS.map((a,i)=>`<div class="rw"><button class="sw ${a[2]?'on':''}" data-auto="${i}" aria-label="${esc(a[0])}" aria-pressed="${!!a[2]}"></button><div><b>${esc(a[0])}</b><div class="mut sm">${esc(a[1])}</div></div></div>`).join('')}</div>`}
+
+/* close a day */
+function openClose(){const ds=nextBiz(addDays(TODAY,1),10).filter(d=>!closed.includes(dkey(d)));
+ $('#mbox').innerHTML=`<div class="ph"><div><h3>Close a day</h3><div class="mut sm">Every booked owner gets a text with a link to pick a new time.</div></div></div><div class="pb"><div class="fld"><label class="l" for="cdDay">Day</label><select id="cdDay">${ds.map(d=>{const k=dkey(d),n=appts.filter(a=>a.date===k&&a.status<6).length;return `<option value="${k}">${fmtD(d)} · ${n} booked</option>`}).join('')}</select></div><div class="fld"><label class="l" for="cdWhy">Message to owners</label><textarea id="cdWhy" rows="3">Sorry, the salon is closed that day for personal reasons. Please pick a new time here: book.doggiestylel5p.com</textarea></div></div><div class="foot"><button class="btn" id="cdX">Cancel</button><button class="btn p" id="cdGo">Close and text owners</button></div>`;
+ $('#modal').style.display='flex';$('#cdX').onclick=()=>{$('#modal').style.display='none'};
+ $('#cdGo').onclick=()=>{const k=$('#cdDay').value,msg=$('#cdWhy').value,l=appts.filter(a=>a.date===k&&a.status<6);closed.push(k);l.forEach(a=>{a.moved=true;log(a.cid,'Closure',`${petOf(a).name}'s appointment on ${fmtD(fromKey(k))}: ${msg}`)});appts.splice(0,appts.length,...appts.filter(a=>!(a.date===k&&a.status<6)));l.forEach(a=>waitlist.unshift({cid:a.cid,pet:petOf(a).name,w:'Moved from '+fmtD(fromKey(k)),offered:false}));$('#modal').style.display='none';toast(`${fmtD(fromKey(k))} closed. ${l.length} owners texted.`);admin()}}
+
+/* report card */
+function openRC(a){const p=petOf(a);
+ $('#mbox').innerHTML=`<div class="ph"><div><h3>Report card: ${esc(p.name)}</h3><div class="mut sm">${esc(cOf(a.cid).name)} · ${SVC[a.svc]}${a.svc===1?' · '+LENGTHS[a.len]:''}</div></div></div><div class="pb">
+ <div class="fld"><label class="l" for="rMat">Coat on arrival</label><select id="rMat"><option>None</option><option>Light tangles, brushed out</option><option>Matted, shaved short (owner agreed)</option></select></div>
+ <div class="fld"><label class="l" for="rSkin">Skin</label><select id="rSkin"><option>Healthy</option><option>Some redness, owner should watch it</option><option>Hot spot found, suggest a vet</option></select></div>
+ <div class="fld"><label class="l" for="rNail">Nails</label><select id="rNail"><option>Trimmed and filed</option><option>Quick nicked, bleeding stopped with styptic</option><option>Too wiggly, filed only</option></select></div>
+ <div class="fld"><label class="l" for="rIss">Nick, cut or injury</label><select id="rIss"><option value="">None</option><option>Small nick, cleaned and treated</option><option>Cut needing vet attention</option></select></div>
+ <div class="fld"><label class="l" for="rNote">Note for the owner</label><textarea id="rNote" rows="2">${a.svc===1?'Cut done to your photo and notes. ':''}Played nicely with the group.</textarea></div>
+ <div class="fld"><label class="l">Photos</label><div class="mut sm" style="border:1px dashed var(--ln);border-radius:9px;padding:12px">Before and after photos from the salon phone attach here.</div></div></div>
+ <div class="foot"><button class="btn" id="rX">Cancel</button><button class="btn p" id="rGo">Mark ready and send</button></div>`;
+ $('#modal').style.display='flex';$('#rGo').focus();
+ $('#rX').onclick=()=>{$('#modal').style.display='none'};
+ $('#rGo').onclick=()=>{const nail=$('#rNail').value,iss=$('#rIss').value||(nail.startsWith('Quick')?nail:'');const r={aid:a.id,mats:$('#rMat').value,skin:$('#rSkin').value,nails:nail,issue:iss,note:$('#rNote').value};reports.push(r);a.status=5;
+  if(r.issue){log(a.cid,'Incident',`Before you pick up ${p.name}: ${r.issue.toLowerCase()}. Alejandro will tell you more at pickup. Details in your account.`);toast('Owner told before pickup')}
+  log(a.cid,'Ready',`${p.name} is ready! Report card is in your account. Pick up by 5:00 pm.`);if(!r.issue)toast('Report card sent to owner');
+  $('#modal').style.display='none';rerender()}}
+function rerender(){const v=location.hash.slice(1)||'admin';R[VIEWS.includes(v)?v:'admin']()}
+function advance(id){const a=appts.find(x=>x.id===+id);if(!a||a.status>=6)return;if(a.status===4||(a.status===3&&a.svc!==1))return openRC(a);a.status++;const p=petOf(a);
+ if(a.status===1){a.agreed=true;log(a.cid,'Checked in',`${p.name} is checked in. ${a.svc===1?'Haircut on file: '+LENGTHS[a.len].toLowerCase()+(a.photo?', with your photo':'')+'.':SVC[a.svc]+'.'} Reply if anything should change.`)}
+ else if(a.status<=4)log(a.cid,'Status',`${p.name}: ${STAT[a.status].toLowerCase()}.`);
+ if(a.status===6){if(a.pay.status!=='paid'){if(cOf(a.cid).card){a.pay={status:'paid',method:'Card on file',on:TK};toast('Card on file charged. Receipt sent.')}else{a.pay.sent=(a.pay.sent||0)+1;log(a.cid,'Payment',`Thanks for visiting! Total ${money(a.price)}. Pay here: pay.dsg.demo/${a.id}`);toast('Pay link texted')}}
+  const rp=reports.find(r=>r.aid===a.id);if(!rp||!rp.issue)log(a.cid,'Review','Thanks for coming in! A quick Google review helps a small salon a lot.','scheduled','Today, in 2 hours');log(a.cid,'Rebook',`Time for ${p.name}'s next groom soon. Tap to book.`,'scheduled','in 6 weeks')}
+ admin()}
+function payRem(id){const a=appts.find(x=>x.id===+id);a.pay.sent=(a.pay.sent||0)+1;log(a.cid,'Payment',`Reminder: ${money(a.price)} is due for ${petOf(a).name}'s visit on ${fmtD(fromKey(a.date))}. Pay here: pay.dsg.demo/${a.id}`);toast('Pay link sent to '+cOf(a.cid).name);admin()}
+const RV_REPLY=["We're sorry. Your request should never have been lost. Haircut requests and photos are now saved when you book and confirmed in writing at check-in, so the groomer always has them. Please give us a call so we can make it right.","We're sorry we didn't tell you. Every visit now ends with a written report card that includes nails and any nick, sent before you arrive.","Thank you for the honest update. Each dog's cut is now saved with photos and notes so it comes out the same every visit.","Thank you for raising this. Vaccine records are now required, the playroom has a cap, and dogs that shouldn't mix are kept separate.","We're sorry you made the trip. If we ever have to close, every booked owner now gets a text and a link to pick a new time."];
+$('#v-admin').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.s){sub=d.s;admin()}else if(d.adv)advance(d.adv);else if(d.payrem)payRem(d.payrem);
+ else if(d.paid){const a=appts.find(x=>x.id===+d.paid);a.pay={status:'paid',method:'Marked paid',on:TK};toast('Marked paid. Receipt sent.');admin()}
+ else if(d.pf){payF=d.pf;admin()}else if(d.mf){msgF=d.mf;admin()}
+ else if(d.offer){const w=waitlist[+d.offer];w.offered=true;log(w.cid,'Waitlist',`A spot opened for ${w.pet}. Reply YES within 30 minutes to take it.`);toast('Slot offered by text');admin()}
+ else if(d.auto){AUTOS[+d.auto][2]^=1;admin()}
+ else if(d.rebook){const c=cOf(+d.rebook);log(c.id,'Rebook',`Hi ${c.name.split(' ')[0]}, ${c.pets[0].name} is due for a groom. Book online in a minute.`);toast('Rebook text sent');admin()}
+ else if(d.reply){const m=msgs[+d.reply];m.done=true;log(m.cid,'Reply',"Got it, thanks! It's saved on your dog's profile.");toast('Reply sent');admin()}
+ else if(d.rv){REVIEWS[+d.rv].reply=RV_REPLY[+d.rv];admin()}
+ else if(t.id==='askRev'){const r=appts.filter(a=>a.date===TK&&a.status>=5);r.forEach(a=>log(a.cid,'Review','Thanks for visiting today! A quick Google review helps a small salon a lot.'));toast(r.length+' review requests sent')}
+ else if(t.id==='remAllPay'){due().forEach(a=>{a.pay.sent=(a.pay.sent||0)+1;log(a.cid,'Payment',`Reminder: ${money(a.price)} is due. Pay here: pay.dsg.demo/${a.id}`)});toast('Pay links sent');admin()}});
+
+/* ============ WEBSITE ============ */
+const IMG={hero:'img/hero.jpg',bath:'img/bath.jpg',dry:'img/dry.jpg',trim:'img/meet.jpg',meet:'img/trim.jpg'};/* fill with photo paths when available */
+const est={size:4,svc:1,add:[]};let siteBound=false;
+function site(){const Q=queue(TK),q=Q.filter(a=>a.status<6).slice(0,5);
+ $('#annc').className='annc'+(closed.length?' alert':'');
+ $('#annc').innerHTML=closed.length?`<b>Closed ${closed.map(k=>fmtD(fromKey(k))).join(', ')}.</b> Booked owners have been texted.<a href="#book">Pick a new time</a>`:`<b>New:</b> book online, see your dog's place in the queue, and get a text when they're ready.<a href="#book">Book now</a>`;
+ $('#qDate').textContent='Live · '+fmtD(TODAY);
+ document.querySelectorAll('#v-site .photo').forEach(f=>{if(f.querySelector('img,.ill'))return;const src=IMG[f.dataset.img];f.insertAdjacentHTML('afterbegin',src?`<img src="${src}" alt="${esc(f.querySelector('figcaption')?.textContent||'Dog grooming')}" loading="lazy">`:'<div class="ill"><svg><use href="#dogill"/></svg></div>')});
+ $('#qRows').innerHTML=q.map(a=>{const you=a.id===jA.id;return `<div class="qrow ${you?'you':''}"><span class="n">${String(Q.indexOf(a)+1).padStart(2,'0')}</span><span>${esc(petOf(a).name)}${you?' · your dog':''} <span class="st">${STAT[a.status].toLowerCase()}</span></span><span>${a.status>=5?'Ready':'~'+m2t(a.eta)}</span></div>`}).join('');
+ const op=[];for(const d of nextBiz(addDays(TODAY,1),10)){const k=dkey(d),sl=slotsFor(k),t=SLOTS.find(x=>sl[x]);if(t)op.push([k,t]);if(op.length===3)break}
+ $('#opens').innerHTML='Next openings: '+op.map(([k,t])=>`<button data-slot="${k}|${t}">${fmtD(fromKey(k)).split(',')[0]} ${fmtD(fromKey(k)).split(', ')[1]} · ${t}</button>`).join('');
+ const mx=Math.max(...GSTARS);$('#rbars').innerHTML=[5,4,3,2,1].map(s=>`<div><span>${s}★</span><i style="width:${Math.max(2,GSTARS[s-1]/mx*100)}%"></i><span class="mut">${GSTARS[s-1]}</span></div>`).join('');
+ const dn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],td=new Date().getDay();
+ $('#hours').innerHTML=[2,3,4,5,6,0,1].map(i=>`<div class="${i===td?'today':''}"><span>${dn[i]}</span><span>${i>=2&&i<=6?'10:00 – 5:00':'Closed'}</span></div>`).join('');
+ estR();
+ if(siteBound)return;siteBound=true;
+ $('#v-site').addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+  if(d.go){e.preventDefault();document.getElementById(d.go).scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(d.slot){const [k,tm]=d.slot.split('|');Object.assign(bk,{step:1,date:k,time:tm,done:null});location.hash='book';toast('Time held: '+fmtD(fromKey(k))+', '+tm)}
+  else if(d.es){est.size=+d.es;estR()}else if(d.ev){est.svc=+d.ev;estR()}else if(d.ea){est.add=est.add.includes(d.ea)?est.add.filter(x=>x!==d.ea):[...est.add,d.ea];estR()}
+  else if(t.id==='eBook'){Object.assign(bk,{step:1,breed:est.size,svc:est.svc,addons:[...est.add],done:null})}});
+ $('#lookF').onsubmit=e=>{e.preventDefault();const v=$('#lookQ').value.trim().toLowerCase(),dg=v.replace(/\D/g,'');if(!v){$('#lookR').innerHTML='';return}
+  const c=clients.find(c=>(dg.length>=4&&c.phone.replace(/\D/g,'').includes(dg))||c.pets.some(p=>p.name.toLowerCase()===v));
+  if(!c){$('#lookR').innerHTML='<p class="mut sm">No match. Check the spelling, or text the salon.</p>';return}
+  const Q2=queue(TK),a=Q2.find(x=>x.cid===c.id),nx=appts.filter(x=>x.cid===c.id&&x.date>TK).sort((x,y)=>x.date>y.date?1:-1)[0];
+  $('#lookR').innerHTML=a?`<div><div class="r"><span class="mut">Dog</span><b>${esc(petOf(a).name)}</b></div><div class="r"><span class="mut">Status</span>${B(STAT[a.status],STC[a.status])}</div><div class="r"><span class="mut">Place in queue</span><b>#${Q2.indexOf(a)+1}</b></div><div class="r"><span class="mut">Ready around</span><b>${a.status>=5?'Ready now':m2t(a.eta)}</b></div></div><a class="btn sm" href="#portal" style="margin-top:10px">Open my account</a>`:`<p class="sm">${esc(c.pets[0].name)} isn't in today's queue.${nx?' Next visit: <b>'+fmtD(fromKey(nx.date))+', '+nx.time+'</b>.':''}</p><a class="btn sm p" href="#book">Book a groom</a>`}}
+function estR(){const b=BREEDS[est.size],p=priceOf({breed:est.size,svc:est.svc,addons:est.add});
+ $('#eSize').innerHTML=BREEDS.map((x,i)=>`<button type="button" class="${est.size===i?'on':''}" data-es="${i}">${esc(x.n)}</button>`).join('');
+ $('#eSvc').innerHTML=SVC.map((x,i)=>`<button type="button" class="${est.svc===i?'on':''}" data-ev="${i}">${x}</button>`).join('');
+ $('#eAdd').innerHTML=ADDONS.map(x=>`<button type="button" class="${est.add.includes(x.id)?'on':''}" data-ea="${x.id}">${x.n} +${money(x.p(b))}</button>`).join('');
+ $('#ePrice').textContent=money(p);$('#eTime').textContent=`About ${dur(b,est.svc)} minutes of grooming. Example price.`}
+function prices(){const s=$('#pfBreed');if(!s.options.length){s.innerHTML=BREEDS.map((b,i)=>`<option value="${i}">${esc(b.n)}</option>`).join('');s.onchange=pf}pf()}
+function pf(){const b=BREEDS[+$('#pfBreed').value];
+ $('#pfRows').innerHTML=SVC.map((n,i)=>`<tr><td>${n}</td><td class="mut sm">about ${dur(b,i)} min of grooming</td><td class="n"><b>${money(b.p[i])}</b></td></tr>`).join('')+ADDONS.map(a=>`<tr><td>${a.n}</td><td class="mut sm">add-on</td><td class="n"><b>+${money(a.p(b))}</b></td></tr>`).join('');
+ $('#pfNote').textContent=b.curly?'Curly coats: brush out between visits. Matted coats are shaved short, with your OK at booking.':b.pup?'First groom: short and gentle, to get used to the table and dryer.':'Prices are examples until the salon sets its menu.'}
+
+/* ============ BOOKING ============ */
+const bk={step:1,breed:1,pet:'',svc:1,len:1,addons:[],date:null,time:null,flea:false,vax:'',vaxFile:'',photo:'',notes:'',mat:false,name:'',phone:'',done:null};
+const NAMES=['Dog','Service','Day and drop-off','Cut and health','Your details'];
+const dayCount=k=>appts.filter(a=>a.date===k&&a.status<6).length;
+function slotsFor(k){const o={},n=dayCount(k);SLOTS.forEach(t=>{o[t]=!closed.includes(k)&&n<CAP&&appts.filter(a=>a.date===k&&a.time===t).length<2});return o}
+const opt=(on,data,title,sub,price,cb,dis)=>`<button class="opt ${cb?'cb':''} ${on?'on':''}" ${data} ${dis?'disabled':''}><span class="rd"></span><span class="tx">${title}${sub?`<span>${sub}</span>`:''}</span>${price?`<span class="pr">${price}</span>`:''}</button>`;
+function book(){prices();if(bk.done)return bookDone();const b=BREEDS[bk.breed];
+ let h=`<div class="stepper">${NAMES.map((n,i)=>`<span class="${i+1===bk.step?'on':i+1<bk.step?'dn':''}"><i>${i+1<bk.step?'✓':i+1}</i>${n}</span>`).join('')}</div><div class="pb">`;
+ if(bk.step===1)h+=`<div class="two"><div><label class="l" for="bPet">Dog's name</label><input id="bPet" value="${esc(bk.pet)}" placeholder="e.g. Biscuit"></div><div><label class="l" for="bBreed">Size or coat</label><select id="bBreed">${BREEDS.map((x,i)=>`<option value="${i}" ${i===bk.breed?'selected':''}>${esc(x.n)}</option>`).join('')}</select></div></div><p class="mut sm" style="margin-top:10px">Been here before? Sign in and your dog's cut, photo and vaccines fill in.</p>`;
+ if(bk.step===2)h+=`<div class="q" style="margin-top:0">Service</div><div class="list">${SVC.map((n,i)=>opt(bk.svc===i,`data-svc="${i}"`,n,['Bath, dry, nails, ears and a tidy','Bath plus a full haircut','Quick visit between grooms'][i],money(b.p[i]))).join('')}</div><div class="q">Add-ons</div><div class="list">${ADDONS.map(a=>opt(bk.addons.includes(a.id),`data-add="${a.id}"`,a.n,'','+'+money(a.p(b)),1)).join('')}</div>`;
+ if(bk.step===3){const ds=nextBiz(TODAY,10);if(!bk.date){const f=ds.slice(1).find(d=>Object.values(slotsFor(dkey(d))).some(Boolean));bk.date=dkey(f||ds[1])}const sl=slotsFor(bk.date),open=Object.values(sl).filter(Boolean).length;
+  h+=`<div class="q" style="margin-top:0">Day</div><div class="days" id="bkDays">${ds.map(d=>{const k=dkey(d),n=Object.values(slotsFor(k)).filter(Boolean).length;return `<button class="day ${bk.date===k?'on':''}" data-day="${k}"><b>${fmtD(d).split(',')[0]}</b>${fmtD(d).split(', ')[1]}<br><span>${closed.includes(k)?'Closed':n?CAP-dayCount(k)+' spots':'Full'}</span></button>`}).join('')}</div>
+  <div class="q">Drop-off time</div>${open?`<div class="slots" style="margin-top:0">${SLOTS.map(t=>`<button class="slot ${bk.time===t?'on':''}" data-time="${t}" ${sl[t]?'':'disabled'}>${t}</button>`).join('')}</div><p class="mut sm" style="margin:10px 0 0">Alejandro grooms in drop-off order. You'll see your place in the queue and get a text when your dog is ready.</p>`:`<p class="sm">${closed.includes(bk.date)?'The salon is closed this day.':'This day is full.'} <button class="btn sm" id="joinWait">Join the waitlist</button></p>`}`}
+ if(bk.step===4){h+=bk.svc===1?`<div class="q" style="margin-top:0">The cut you want</div><input type="file" id="bPhoto" accept="image/*"><div class="mut sm" id="phName" style="margin-top:4px">${bk.photo?'Attached: '+esc(bk.photo):'A photo of a past cut you liked, or any photo of the look.'}</div><div class="q">Length</div><div class="list">${LENGTHS.map((l,i)=>opt(bk.len===i,`data-len="${i}"`,l,'','')).join('')}</div><div class="q">Notes for Alejandro</div><textarea id="bNotes" rows="2" placeholder="Ears, face, tail, sensitive spots">${esc(bk.notes)}</textarea>`:'';
+  h+=`<div class="q" ${bk.svc===1?'':'style="margin-top:0"'}>Vaccines</div><p class="mut sm" style="margin:0 0 6px">Dogs play together cage-free, so every dog needs rabies, DHPP and Bordetella.</p><div class="list">${opt(bk.vax==='up','data-vax="up"','Upload records now',bk.vaxFile?'Attached: '+esc(bk.vaxFile):'Photo or PDF from your vet','')}${opt(bk.vax==='vet','data-vax="vet"','Ask my vet to send them','We text you if they don\'t arrive 3 days before','')}${opt(bk.vax==='file','data-vax="file"','Already on file','Returning clients','')}</div>${bk.vax==='up'?'<input type="file" id="bVax" style="margin-top:8px">':''}
+  <div class="q">Before the visit</div><label class="chk"><input type="checkbox" id="cFlea" ${bk.flea?'checked':''}><span>${esc(bk.pet||'My dog')} is on a flea and tick preventative.</span></label>${b.curly?`<label class="chk" style="border:0"><input type="checkbox" id="cMat" ${bk.mat?'checked':''}><span>If the coat is matted, shave it short and evenly.<br><span class="mut sm">Otherwise Alejandro will text you before deciding.</span></span></label>`:''}`}
+ if(bk.step===5)h+=`<div class="two"><div><label class="l" for="bName">Your name</label><input id="bName" value="${esc(bk.name)}"></div><div><label class="l" for="bPhone">Mobile number</label><input id="bPhone" inputmode="tel" value="${esc(bk.phone)}" placeholder="(470) 555-0123"></div></div>
+  <p class="mut sm" style="margin:12px 0 0">You'll get a confirmation now, a reminder the day before, your place in the queue on the day, and a ready text with the report card.</p>
+  <label class="chk" style="border:0"><input type="checkbox" id="cCard" checked><span>Save a card for checkout<br><span class="mut sm">Charged after pickup. Demo only: no card is collected.</span></span></label>`;
+ h+=`<div class="err" id="bErr"></div></div><div class="foot">${bk.step>1?'<button class="btn" id="bBack">Back</button>':'<span></span>'}<button class="btn p" id="bNext">${bk.step===5?'Confirm booking':'Continue'}</button></div>`;
+ $('#bkMain').innerHTML=h;bkSum();
+ const on=(id,ev,f)=>{const e=$(id);if(e)e[ev]=f};
+ on('#bPet','oninput',e=>{bk.pet=e.target.value;bkSum()});on('#bBreed','onchange',e=>{bk.breed=+e.target.value;bkSum()});
+ on('#cFlea','onchange',e=>bk.flea=e.target.checked);on('#cMat','onchange',e=>bk.mat=e.target.checked);
+ on('#bPhoto','onchange',e=>{bk.photo=e.target.files[0]?.name||'';$('#phName').textContent=bk.photo?'Attached: '+bk.photo:''});on('#bVax','onchange',e=>{bk.vaxFile=e.target.files[0]?.name||'';book()});on('#bNotes','oninput',e=>bk.notes=e.target.value);
+ on('#bName','oninput',e=>bk.name=e.target.value);on('#bPhone','oninput',e=>bk.phone=e.target.value)}
+function bkSum(){const b=BREEDS[bk.breed],p=priceOf({breed:bk.breed,svc:bk.svc,addons:bk.addons});
+ $('#bkSum').innerHTML=`<div class="ph"><h3>Summary</h3></div><div class="row"><span class="mut">Dog</span><b>${esc(bk.pet||'—')}</b></div><div class="row"><span class="mut">Size</span><span>${esc(b.n)}</span></div><div class="row"><span class="mut">Service</span><span>${SVC[bk.svc]}</span></div>${bk.addons.map(id=>{const x=ADDONS.find(y=>y.id===id);return `<div class="row"><span class="mut">${x.n}</span><span>+${money(x.p(b))}</span></div>`}).join('')}${bk.svc===1?`<div class="row"><span class="mut">Cut</span><span>${LENGTHS[bk.len]}</span></div>`:''}<div class="row"><span class="mut">Drop-off</span><span>${bk.date?fmtD(fromKey(bk.date)):'—'}${bk.time?', '+bk.time:''}</span></div><div class="row"><span class="mut">Groomer</span><span>Alejandro</span></div><div class="row tot"><span>Estimate</span><span>${money(p)}</span></div><div class="mut sm" style="padding:0 14px 12px">Example prices. Pick up by 5:00 pm.</div>`}
+function bkNext(){const err=m=>{$('#bErr').textContent=m};
+ if(bk.step===1&&!bk.pet.trim())return err("Add your dog's name.");
+ if(bk.step===3&&!bk.time)return err('Pick a drop-off time.');
+ if(bk.step===4){if(!bk.vax)return err('Choose how we get the vaccine records.');if(!bk.flea)return err('Please confirm flea and tick prevention.')}
+ if(bk.step===5){if(!bk.name.trim()||bk.phone.replace(/\D/g,'').length<10)return err('Add your name and a 10-digit mobile number.');return confirmBk()}
+ bk.step++;book();$('#bkWrap').scrollIntoView({block:'start'})}
+function confirmBk(){const c={id:cid++,name:bk.name.trim(),phone:bk.phone,pets:[{id:pid++,name:bk.pet.trim(),breed:bk.breed,vax:bk.vax==='vet'?'missing':'ok',notes:bk.notes||(bk.svc===1?LENGTHS[bk.len]:SVC[bk.svc])}],pref:'Text',card:$('#cCard').checked};clients.unshift(c);
+ const a={id:aid++,cid:c.id,pid:c.pets[0].id,date:bk.date,time:bk.time,groomer:'alejandro',breed:bk.breed,svc:bk.svc,len:bk.len,addons:[...bk.addons],status:0,flea:bk.flea,photo:!!bk.photo,agreed:true,pay:{status:'pending',method:null}};a.price=priceOf(a);appts.push(a);
+ const p=c.pets[0].name;log(c.id,'Confirmation',`You're booked: ${p}, ${fmtD(fromKey(a.date))}, drop-off ${a.time} with Alejandro. ${a.svc===1?'Cut saved: '+LENGTHS[a.len].toLowerCase()+(a.photo?' + your photo':'')+'. ':''}Estimate ${money(a.price)}.`);
+ if(bk.vax==='vet')log(c.id,'Vaccines',`We haven't received ${p}'s vaccine records yet. Please upload them or ask your vet to send them.`,'scheduled','3 days before');
+ log(c.id,'Reminder',`Tomorrow: ${p}, drop-off ${a.time}. Reply with any change to the cut.`,'scheduled','Day before, 5:00 pm');bk.done=a;book();toast('Booked. Confirmation text sent.')}
+function bookDone(){const a=bk.done,c=cOf(a.cid),p=petOf(a);
+ $('#bkMain').innerHTML=`<div class="ph"><h3>Booking confirmed</h3>${B('Confirmed','ok')}</div><div class="pb"><p><b>${esc(p.name)}</b>, ${fmtD(fromKey(a.date))}, drop-off ${a.time} with Alejandro. Confirmation sent to ${esc(c.phone)}.</p></div><table><thead><tr><th>Message</th><th>When</th></tr></thead><tbody>${msgs.filter(m=>m.cid===c.id).map(m=>`<tr><td>${esc(m.body)}</td><td class="nw mut">${m.state==='sent'?'Sent':esc(m.when)}</td></tr>`).join('')}</tbody></table><div class="foot"><button class="btn" id="bAgain">Book another dog</button><a class="btn p" href="#admin" id="seeAdmin">Open in salon admin</a></div>`;
+ $('#bkSum').innerHTML=`<div class="ph"><h3>On the salon side</h3></div><div class="pb sm">The booking lands in the queue with the photo, length, vaccine status and flea check. The balance is collected after pickup.</div>`;
+ $('#bAgain').onclick=()=>{Object.assign(bk,{step:1,pet:'',addons:[],date:null,time:null,flea:false,vax:'',vaxFile:'',photo:'',notes:'',mat:false,done:null});book()};
+ $('#seeAdmin').onclick=()=>{sub=a.date===TK?'today':'customers'}}
+$('#bkMain').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.svc){bk.svc=+d.svc;book()}else if(d.len){bk.len=+d.len;book()}else if(d.vax){bk.vax=d.vax;book()}else if(d.add){bk.addons=bk.addons.includes(d.add)?bk.addons.filter(x=>x!==d.add):[...bk.addons,d.add];book()}
+ else if(d.day){bk.date=d.day;bk.time=null;book()}else if(d.time){bk.time=d.time;book()}
+ else if(t.id==='bNext')bkNext();else if(t.id==='bBack'){bk.step--;book()}
+ else if(t.id==='joinWait'){waitlist.unshift({cid:jordan.id,pet:bk.pet||'New dog',w:fmtD(fromKey(bk.date)),offered:false});toast("Added to the waitlist")}});
+
+/* ============ PORTAL ============ */
+function portal(){const a=jA,p=jordan.pets[0],q=queue(TK),pos=q.findIndex(x=>x.id===a.id),ahead=q.filter((x,i)=>i<pos&&x.status<5).length,rp=reports.filter(r=>r.aid===a.id).pop(),last=reports.find(r=>r.aid===jo.id),r=rp||last;
+ const unpaid=appts.filter(x=>x.cid===jordan.id&&x.pay.status!=='paid'&&(x.date<TK||x.status>=5));const nd=nextBiz(addDays(TODAY,42),1)[0];
+ const chat=msgs.filter(m=>m.cid===jordan.id).slice(0,6).reverse();
+ $('#ptWrap').innerHTML=`<div class="stackp">
+  <div class="panel" id="ptLive"><div class="ph"><div><h3>Today: ${esc(p.name)}</h3><div class="mut sm">${SVC[a.svc]} · ${LENGTHS[a.len]} · Alejandro · dropped off ${a.time}</div></div>${B(STAT[a.status],STC[a.status])}</div><div class="pb">
+   ${a.status<5?`<div class="kpis" style="margin-bottom:10px"><div class="panel kpi"><span>Place in queue</span><b>#${pos+1}</b></div><div class="panel kpi"><span>Dogs ahead</span><b>${ahead}</b></div><div class="panel kpi"><span>Ready around</span><b>${m2t(a.eta)}</b></div></div>`:''}
+   <div class="track">${STAT.slice(1,7).map((s,i)=>{const n=i+1;const cls=a.status>n||(a.status>=5&&n<=5)?'dn':a.status===n?'cur':'';return `<div class="${cls}"><i>${cls==='dn'?'<svg><use href="#i-check"/></svg>':''}</i>${s}</div>`}).join('')}</div>
+   <p class="sm" style="margin:0">${a.status>=5?'<b>Ready for pickup.</b> Pick up by 5:00 pm.':`While waiting, ${esc(p.name)} is in the cage-free playroom. We'll text you when it's time.`}</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" id="ptLate">I'll be late for pickup</button>${a.status<5?'<button class="btn sm" id="ptSim">Demo: Alejandro finishes</button>':''}</div></div></div>
+  <div class="panel" id="ptRC"><div class="ph"><h3>${rp?"Today's report card":'Last report card'}</h3><span class="mut sm">${rp?'just now':fmtD(fromKey(jo.date))}</span></div><div class="ph2"><div>Before photo</div><div>After photo</div></div><table style="margin-top:10px"><tbody><tr><td class="mut">Coat on arrival</td><td>${esc(r.mats)}</td></tr><tr><td class="mut">Skin</td><td>${esc(r.skin)}</td></tr><tr><td class="mut">Nails</td><td>${esc(r.nails)}</td></tr><tr><td class="mut">Nicks or injuries</td><td>${r.issue?B(esc(r.issue),'bad'):'None'}</td></tr><tr><td class="mut">Alejandro's note</td><td>${esc(r.note)}</td></tr></tbody></table></div>
+  <div class="panel" id="ptRebook"><div class="ph"><h3>Next groom</h3></div><div class="pb"><p>Doodle cuts usually hold about 6 weeks. Suggested: <b>${fmtD(nd)}, drop-off 10:00</b>, same cut and photo.</p><button class="btn p" id="ptBook">Book this day</button></div></div>
+ </div><div class="stackp">
+  <div class="panel" id="ptChat"><div class="ph"><h3>Messages</h3><span class="mut sm">texts with the salon</span></div><div class="chat">${chat.map(m=>`<p class="${m.from==='client'?'me':'them'}">${esc(m.body)}</p>`).join('')}</div><div style="display:flex;gap:6px;padding:0 14px 14px"><input id="ptMsg" placeholder="Message the salon" aria-label="Message the salon"><button class="btn p" id="ptSend">Send</button></div></div>
+  <div class="panel"><div class="ph"><h3>Payments</h3></div>${unpaid.length?unpaid.map(x=>`<div class="rw sm"><div style="flex:1">${fmtD(fromKey(x.date))} · ${esc(petOf(x).name)}<br><span class="mut">Card on file charged at pickup</span></div><b>${money(x.price)}</b></div>`).join(''):'<div class="empty">All paid.</div>'}</div>
+  <div class="panel"><div class="ph"><h3>My dog</h3></div>${jordan.pets.map(x=>`<div class="rw sm"><div style="flex:1"><b>${esc(x.name)}</b> <span class="mut">${esc(BREEDS[x.breed].n)}</span><br>${esc(x.notes)}</div>${B(...VAX[x.vax])}</div>`).join('')}</div>
+ </div>`;
+ $('#ptLate').onclick=()=>{log(jordan.id,'Inbox','Running about 20 minutes late for pickup.','sent',null,'client');toast('Salon notified');portal()};
+ const sim=$('#ptSim');if(sim)sim.onclick=()=>{jA.status=4;openRC(jA)};
+ $('#ptSend').onclick=()=>{const v=$('#ptMsg').value.trim();if(!v)return;log(jordan.id,'Inbox',v,'sent',null,'client');toast('Sent to the salon inbox');portal()};
+ $('#ptBook').onclick=()=>{Object.assign(bk,{step:3,pet:'Biscuit',breed:4,svc:1,len:3,date:dkey(nextBiz(TODAY,10)[9]),time:null,done:null,name:jordan.name,phone:jordan.phone,flea:true,vax:'file',photo:'last-cut.jpg'});location.hash='book'}}
+
+/* ============ RESEARCH ============ */
+function research(){$('#rsWrap').innerHTML=`<h1>Research: reviews and online presence</h1><p class="lede">Read December 2026: all 66 Google reviews, the Facebook page ("Doggie Styles Grooming Salon at L5P"), directory listings and a pages.dev site about the salon. Reviews are summarised, not quoted.</p>
+ <div class="kpis"><div class="panel kpi"><span>Google rating</span><b>4.6</b></div><div class="panel kpi"><span>5-star / 1-star</span><b>56 / 4</b></div><div class="panel kpi"><span>Reviews in last 12 months</span><b>5</b></div><div class="panel kpi"><span>Owner replies</span><b>1</b></div></div>
+ <div class="panel" id="painT"><div class="scroll"><table class="stack"><thead><tr><th>Finding</th><th>Evidence</th><th>What the demo does</th><th></th></tr></thead><tbody>${PAINS.map(p=>`<tr><td><b>${esc(p[0])}</b></td><td class="sm">${esc(p[1])}</td><td class="sm">${esc(p[2])}</td><td class="n"><a class="btn sm" href="#${p[3]}">Open</a></td></tr>`).join('')}</tbody></table></div></div>`}
+
+const R={admin,site,book,portal,research};
+
+/* ============ TOUR ============ */
+const tour={on:false,i:0};
+const T=[
+ {v:'site',sel:'#s-hero',k:'Website',h:'A real website, finally',why:'No website today; booking is by phone only.',b:'Leads with what regulars love: Alejandro, cage-free play, fair prices. Book online sits in the nav and the hero.'},
+ {v:'site',sel:'#s-queue',k:'Website',h:'Live grooming queue',why:'Owners drop off in the morning and wait to hear back. One called after 5 hours.',b:'Every owner sees their dog\'s place in line and an estimated ready time.'},
+ {v:'site',sel:'#s-est',k:'Website',h:'Price estimator',why:'Prices are not published anywhere today.',b:'Pick size, service and add-ons to see the price and grooming time, then book that exact groom.'},
+ {v:'site',sel:'#s-look',k:'Website',h:'Check my dog\'s status',why:'Owners phone to ask if their dog is done.',b:'Type a phone number or dog name to see place in the queue and ready time. Try "Biscuit".'},
+ {v:'book',pre:()=>{Object.assign(bk,{step:3,pet:'Luna',breed:4,svc:1,done:null,time:null,date:null});book()},sel:'#bkMain',k:'Booking page',h:'Pick a day and drop-off time',why:'Owners have arrived to find the salon closed.',b:'Real capacity per day, closed days blocked, and a waitlist for full days.'},
+ {v:'book',pre:()=>{bk.step=4;book()},sel:'#bkMain',k:'Booking page',h:'The cut, in writing, plus vaccines',why:'A 2-star review: the haircut was agreed twice and still not done.',b:'Photo, length and notes are saved with the booking. Vaccine records are collected for cage-free play.'},
+ {v:'admin',pre:()=>{sub='today';admin()},sel:'#kpi',k:'Salon admin',h:'The day at a glance',why:'One groomer, up to 8 dogs a day, all tracked by phone and memory today.',b:'Dogs booked against capacity, playroom count, ready for pickup, takings and payments due.'},
+ {v:'admin',pre:()=>{sub='today';admin()},sel:'#tList',k:'Salon admin',h:'The grooming queue',why:'Haircut requests get lost; owners don\'t know when to come.',b:'Dogs in drop-off order with ETA, vaccine and flea checks, style photo and "cut agreed". One button texts every owner their ETA.'},
+ {v:'admin',pre:()=>{sub='today';admin();openRC(appts.find(a=>a.date===TK&&a.status===4)||jA)},sel:'#mbox',k:'Salon admin',h:'Report card before pickup',why:'A 3-star review: nails cut until they bled, not mentioned.',b:'Coat, skin, nails and injuries in writing. A nicked quick or injury texts the owner before pickup.'},
+ {v:'admin',pre:()=>{$('#modal').style.display='none';sub='today';admin()},sel:'#tRoom',k:'Salon admin',h:'Playroom with a cap',why:'Reviews worry about ten dogs together and no vet records.',b:'Who is in the room, vaccine status, dogs to keep solo, and a clean zone after the bath.'},
+ {v:'admin',pre:()=>{sub='today';admin();openClose()},sel:'#mbox',k:'Salon admin',h:'Close a day without surprises',why:'Closures were posted on Facebook only.',b:'Pick the day, and every booked owner gets a text with a link to rebook.',post:1},
+ {v:'admin',pre:()=>{$('#modal').style.display='none';sub='payments';payF='due';admin()},sel:'#pTable',k:'Salon admin',h:'Payments due',why:'Unpaid visits are chased by hand.',b:'Due, overdue, paid and all payments. Remind sends a pay link.'},
+ {v:'admin',pre:()=>{sub='reviews';admin()},sel:'#rvList',k:'Salon admin',h:'Reviews',why:'66 reviews, 1 reply.',b:'Honest reply drafts for each complaint, and review requests after clean visits.'},
+ {v:'portal',sel:'#ptLive',k:'Client portal',h:'Your place in line',why:'"Wait to hear from him for pickup" (Google review).',b:'Queue position, dogs ahead and ready time. "Demo: Alejandro finishes" shows the report card.'},
+ {v:'research',sel:'#painT',k:'Research',h:'Findings behind every feature',why:'Use this table in the pitch.',b:'Each finding, the evidence and what the demo does about it.'}];
+function step(){const s=T[tour.i];tour.on=true;if(location.hash!=='#'+s.v)history.replaceState(null,'','#'+s.v);$('#modal').style.display='none';go(s.v);s.pre&&s.pre();
+ const el=document.querySelector(s.sel);if(el&&s.sel!=='#mbox')el.scrollIntoView({block:'center'});
+ $('#pop').innerHTML=`<div class="pbd"><div class="k">Step ${tour.i+1} of ${T.length} · ${s.k}</div><h3>${s.h}</h3><div class="sm">${s.b}</div><div class="why"><b>Why:</b> ${esc(s.why)}</div></div><div class="foot"><button class="btn sm" id="tX">End tour</button><span style="display:flex;gap:6px">${tour.i?'<button class="btn sm" id="tP">Back</button>':''}<button class="btn sm p" id="tN">${tour.i===T.length-1?'Finish':'Next'}</button></span></div>`;
+ $('#pop').style.display='block';$('#hole').style.display='block';place();
+ $('#tX').onclick=end;$('#tN').onclick=()=>{if(tour.i<T.length-1){tour.i++;step()}else end()};const pb=$('#tP');if(pb)pb.onclick=()=>{tour.i--;step()}}
+function place(){if(!tour.on)return;const el=document.querySelector(T[tour.i].sel);if(!el)return;const r=el.getBoundingClientRect(),h=$('#hole');const top=Math.max(r.top-4,4),bot=Math.min(r.bottom+4,innerHeight-4);Object.assign(h.style,{top:top+'px',left:r.left-4+'px',width:r.width+8+'px',height:Math.max(36,bot-top)+'px'})}
+function end(){tour.on=false;$('#pop').style.display='none';$('#hole').style.display='none';$('#modal').style.display='none';sub='today';if((location.hash||'#admin')==='#admin')admin()}
+addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#modal').style.display='none';if(tour.on)end()}if(!tour.on)return;if(e.key==='ArrowRight'&&tour.i<T.length-1){tour.i++;step()}if(e.key==='ArrowLeft'&&tour.i>0){tour.i--;step()}});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!tour.on)e.target.style.display='none'});
+$('#tourBtn').onclick=()=>{tour.i=0;step()};
+go(location.hash.slice(1)||'site');
+
+}
+</script>
+</body>
+</html>
